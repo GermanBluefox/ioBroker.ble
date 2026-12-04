@@ -131,6 +131,7 @@
       "license": "MIT"
     },
     "mode": "daemon",
+    "declareUsedResources": true,
     "icon": "ble.png",
     "enabled": true,
     "extIcon": "https://raw.githubusercontent.com/iobroker-community-adapters/ioBroker.ble/master/admin/ble.png",

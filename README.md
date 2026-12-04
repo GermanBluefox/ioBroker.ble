@@ -58,6 +58,7 @@ This adapter would not have been possible without the great work of @AlCalzone (
 - (mcm1957) Adapter has been migrated to iobroker-community-adapters organisation
 - (GermanBluefox) Fixed issues reported by repository checker (#988)
 - (GermanBluefox) The advertisements can be received through the [ble-gateway](https://github.com/ioBroker/ioBroker.ble-gateway) adapter, so the bluetooth adapter can be shared with other adapters
+- (GermanBluefox) The used Bluetooth adapter (HCI device) is reported to js-controller 8, which warns when it is used twice
 
 ### 0.14.1 (2025-02-09)
 * Fixed compatibility issues with newer OS and Node.js versions (#874)
