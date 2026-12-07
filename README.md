@@ -37,6 +37,9 @@ If you have any device transmitting specially encoded information via advertisem
 * `"ruuvi-tag"`: [Ruuvi Tag](https://tag.ruuvi.com/) multisensor with firmware versions v1 and v2. **Untested, please give feedback!** 
 * `"bthome"`: Sensors using the [BTHome](https://bthome.io) protocol. For now this is limited to the `v2` revision of the protocol and does not support encrypted packets.
 
+## Credits
+This adapter would not have been possible without the great work of @AlCalzone (https://github.com/alcalzone), who created the previous releases of this adapter.
+
 ## Changelog
 <!--
 	Placeholder for next release:
@@ -47,6 +50,7 @@ If you have any device transmitting specially encoded information via advertisem
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (copilot) Adapter requires Node.js >= 22.19.0 now
+- (mcm1957) Adapter has been migrated to iobroker-community-adapters organisation
 
 ### 0.14.1 (2025-02-09)
 * Fixed compatibility issues with newer OS and Node.js versions (#874)
