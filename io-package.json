@@ -139,6 +139,7 @@
     ],
     "readme": "https://github.com/iobroker-community-adapters/ioBroker.ble/blob/master/README.md",
     "loglevel": "info",
+    "tier": 2,
     "type": "hardware",
     "messagebox": true,
     "compact": false,
