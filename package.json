@@ -2,10 +2,11 @@
   "name": "iobroker.ble",
   "version": "0.14.1",
   "description": "ioBroker adapter to monitor Bluetooth Low Energy (BLE) beacons",
-  "author": {
-    "name": "AlCalzone",
-    "email": "d.griesel@gmx.net"
-  },
+  "author": "AlCalzone <d.griesel@gmx.net>",
+  "contributors": [
+    "zuvielx9 (https://github.com/zuvielx9)",
+    "iobroker-community-adapters <iobroker-community-adapters@gmx.de>"
+  ],
   "main": "build/main.js",
   "files": [
     "admin/*.html",
@@ -16,10 +17,7 @@
     "build/",
     "io-package.json"
   ],
-  "contributors": [
-    "zuvielx9 (https://github.com/zuvielx9)"
-  ],
-  "homepage": "https://github.com/AlCalzone/ioBroker.ble",
+  "homepage": "https://github.com/iobroker-community-adapters/ioBroker.ble",
   "license": "MIT",
   "keywords": [
     "ioBroker",
@@ -29,10 +27,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/AlCalzone/ioBroker.ble"
+    "url": "git+https://github.com/iobroker-community-adapters/ioBroker.ble.git"
   },
   "engines": {
-    "node": ">= 18"
+    "node": ">=22.19.0"
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.0.4",
@@ -106,7 +104,7 @@
     "build:server": "esbuild src/scanProcess.ts --bundle --main-fields=main --outfile=bin/blerp.js --platform=node --format=cjs --target=node14.18 --external:@abandonware/noble"
   },
   "bugs": {
-    "url": "https://github.com/AlCalzone/ioBroker.ble/issues"
+    "url": "https://github.com/iobroker-community-adapters/ioBroker.ble/issues"
   },
   "nyc": {
     "all": true,
