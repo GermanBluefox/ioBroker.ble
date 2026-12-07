@@ -5,15 +5,31 @@
 version: 2
 updates:
 
+
   - package-ecosystem: 'npm'
-    directory: '/'
+    directories:
+      - '**/*'
     schedule:
-      interval: 'monthly'
-      time: '04:00'
+      interval: 'cron'
       timezone: 'Europe/Berlin'
-    open-pull-requests-limit: 7
+      cronjob: '2 1 7 * *'
+    open-pull-requests-limit: 25
     assignees:
       - 'AlCalzone'
     versioning-strategy: 'increase'
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'cron'
+      timezone: 'Europe/Berlin'
+      cronjob: '2 1 7 * *'
+    open-pull-requests-limit: 15
     cooldown:
       default-days: 7
