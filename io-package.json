@@ -91,6 +91,7 @@
         "it": "L'opzione per consentire la registrazione di nuovi dispositivi è ora disponibile nella finestra di dialogo di configurazione. Quando l'adattatore si avvia, verrà disabilitato e, una volta abilitato, verrà automaticamente disabilitato dopo 5 minuti (#730, #729)\nCorrezione: RSSI ora verrà aggiornato, anche se era invariato (#493)\nAggiornamenti delle dipendenze, molti aggiornamenti delle dipendenze...",
         "es": "La opción para permitir la grabación de nuevos dispositivos ahora está disponible en el cuadro de diálogo de configuración. Cuando se inicia el adaptador, se desactivará y, cuando se active, se desactivará automáticamente después de 5 minutos (#730, #729)\nSolución: RSSI ahora se actualizará, incluso si no se modificó (# 493)\nActualizaciones de dependencia, muchas actualizaciones de dependencia...",
         "pl": "Opcja pozwalająca na nagrywanie nowych urządzeń jest teraz dostępna w oknie konfiguracji. Po uruchomieniu adapter zostanie wyłączony, a po włączeniu zostanie automatycznie wyłączony po 5 minutach (#730, #729)\nPoprawka: RSSI zostanie teraz zaktualizowany, nawet jeśli był niezmieniony (#493)\nAktualizacje zależności, wiele aktualizacji zależności...",
+        "uk": "Опція, що дозволяє записувати нові пристрої, тепер доступна в діалозі конфігурації. Під час запуску адаптера вона вимикається, а після ввімкнення автоматично вимикається через 5 хвилин (#730, #729)\nВиправлення: RSSI тепер оновлюється, навіть якщо значення не змінилося (#493)\nОновлення залежностей, багато оновлень залежностей...",
         "zh-cn": "现在可以在配置对话框中使用允许录制新设备的选项。适配器启动时会被禁用，启用时会在5分钟后自动禁用（#730、#729）\n修复：RSSI 现在将被更新，即使它没有改变 (#493)\n依赖更新，大量依赖更新......"
       }
     },
@@ -104,6 +105,7 @@
       "it": "Bluetooth a bassa energia (BLE)",
       "es": "Bluetooth de baja energía (BLE)",
       "pl": "Niskoenergetyczna łączność Bluetooth (BLE)",
+      "uk": "Bluetooth з низьким енергоспоживанням (BLE)",
       "zh-cn": "低功耗蓝牙 (BLE)"
     },
     "desc": {
@@ -116,6 +118,7 @@
       "it": "Monitor Bluetooth Low Energy (BLE) beacon",
       "es": "Monitor de Bluetooth de Baja Energía (BLE) las balizas",
       "pl": "Monitor Bluetooth low energy (BLE) latarnie",
+      "uk": "Моніторинг маяків Bluetooth Low Energy (BLE)",
       "zh-cn": "监测蓝牙低能源(BLE)信标"
     },
     "authors": [
@@ -127,7 +130,6 @@
       "type": "free",
       "license": "MIT"
     },
-    "main": "build/main.js",
     "mode": "daemon",
     "icon": "ble.png",
     "enabled": true,
@@ -143,7 +145,11 @@
     "type": "hardware",
     "messagebox": true,
     "compact": false,
-    "materialize": true,
+    "connectionType": "local",
+    "dataSource": "push",
+    "adminUI": {
+      "config": "materialize"
+    },
     "dependencies": [
       {
         "js-controller": ">=7.2.5"
@@ -199,7 +205,7 @@
       "_id": "info.driverState",
       "type": "state",
       "common": {
-        "role": "indicator.state",
+        "role": "info.status",
         "name": "bluetooth driver state",
         "desc": "The current state of the bluetooth driver",
         "type": "string",
