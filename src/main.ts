@@ -16,6 +16,7 @@ import { t } from './lib/i18n';
 import { extendChannel, extendDevice, extendState } from './lib/iobroker-objects';
 import { hasAdvertisedData, manufacturerIdOf, matchesServices, serviceUuidsOf, type NearbyDevice } from './lib/nearby';
 import { ObjectCache } from './lib/object-cache';
+import { enabledPluginNames, migratePluginSettings, withPlugins } from './lib/plugin-settings';
 import {
     ScanExitCodes,
     getMessageReviver,
@@ -129,7 +130,15 @@ const adapter = utils.adapter({
 
         // And start scanning
         if (!process.env.TESTING) {
-            mode = await determineMode();
+            // Settings of older versions are completed once: js-controller restarts the instance with them
+            const changes: Partial<ioBroker.AdapterConfig> = {
+                ...migratePluginSettings(adapter.config.pluginList, adapter.config.plugins),
+            };
+            mode = await determineMode(changes);
+            if (Object.keys(changes).length && (await storeNative(changes))) {
+                adapter.log.info(`Settings completed: ${JSON.stringify(changes)}. Restarting with them...`);
+                return;
+            }
             switch (mode) {
                 case 'gateway':
                     startGatewaySubscription(adapter.config.gateway.trim());
@@ -233,10 +242,7 @@ const timers: AdapterTimers = {
 
 /** The plugin names of the settings, in lower case */
 function configuredPlugins(): string[] {
-    return (adapter.config.plugins || '')
-        .split(',')
-        .map(p => p.trim().toLowerCase())
-        .filter(p => p !== '');
+    return enabledPluginNames(adapter.config.pluginList, adapter.config.plugins);
 }
 
 /** The services of the settings, without the ones of the plugins */
@@ -255,8 +261,10 @@ function configuredServices(): string[] {
 /**
  * The selected Bluetooth source. Settings of older versions and new instances have none: then it is derived from
  * the other settings - or a running ble-gateway on this host is used, which owns the Bluetooth adapter - and stored.
+ *
+ * @param changes receives the settings to store
  */
-async function determineMode(): Promise<SourceMode> {
+async function determineMode(changes: Partial<ioBroker.AdapterConfig>): Promise<SourceMode> {
     const configured = adapter.config.mode;
     if (configured === 'local' || configured === 'gateway' || configured === 'remote') {
         if (configured === 'gateway' && !adapter.config.gateway?.trim()) {
@@ -272,7 +280,7 @@ async function determineMode(): Promise<SourceMode> {
         if (configured === 'local') {
             const hciDevice = await hciDeviceByMac();
             if (hciDevice) {
-                await storeNative({ hciDevice });
+                changes.hciDevice = hciDevice;
             }
         }
         return configured;
@@ -293,9 +301,13 @@ async function determineMode(): Promise<SourceMode> {
     }
     adapter.config.gateway = gateway;
     adapter.log.info(`Bluetooth source: ${detected}`);
-    const hciDevice = detected === 'local' ? await hciDeviceByMac() : undefined;
     // Store it, so the settings show it
-    await storeNative({ mode: detected, gateway, ...(hciDevice ? { hciDevice } : {}) });
+    changes.mode = detected;
+    changes.gateway = gateway;
+    const hciDevice = detected === 'local' ? await hciDeviceByMac() : undefined;
+    if (hciDevice) {
+        changes.hciDevice = hciDevice;
+    }
     return detected;
 }
 
@@ -320,12 +332,15 @@ async function hciDeviceByMac(): Promise<string | undefined> {
  * Changes the settings of this instance. js-controller restarts the instance then.
  *
  * @param native the changed settings
+ * @returns whether they are stored
  */
-async function storeNative(native: Partial<ioBroker.AdapterConfig>): Promise<void> {
+async function storeNative(native: Partial<ioBroker.AdapterConfig>): Promise<boolean> {
     try {
         await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, { native });
+        return true;
     } catch (e: any) {
         adapter.log.warn(`Cannot store the settings: ${e?.message ?? e}`);
+        return false;
     }
 }
 
@@ -690,7 +705,6 @@ async function scanNearby(
     }
     const found = [...collector.values()].filter(d => d.hasData || adapter.config.allowEmptyDevices);
     adapter.log.info(`Scan finished: ${collector.size} device(s) in range, ${found.length} with data`);
-    // The ones a plugin understands first, then by signal strength
     // Devices a plugin understands first, then the named ones: unnamed ones are mostly phones and computers
     return found.sort(
         (a, b) => Number(!!b.plugin) - Number(!!a.plugin) || Number(!!b.name) - Number(!!a.name) || b.rssi - a.rssi,
@@ -744,7 +758,14 @@ async function addDevices(
 
     const native: Partial<ioBroker.AdapterConfig> = {};
     if (newPlugins.length) {
-        native.plugins = [...configuredPlugins(), ...newPlugins.map(p => p.name)].join(', ');
+        Object.assign(
+            native,
+            withPlugins(
+                adapter.config.pluginList,
+                adapter.config.plugins,
+                newPlugins.map(p => p.name),
+            ),
+        );
     }
     if (allBecauseNoUuid || (receivingAll && newPlugins.length && adapter.config.services?.trim() !== '*')) {
         native.services = '*';
@@ -754,7 +775,7 @@ async function addDevices(
     if (Object.keys(native).length) {
         adapter.log.info(`Extending the settings: ${JSON.stringify(native)}`);
         // js-controller restarts the instance with the new settings
-        await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, { native });
+        await storeNative(native);
     }
     return { services: native.services, plugins: newPlugins.map(p => p.name), allBecauseNoUuid };
 }

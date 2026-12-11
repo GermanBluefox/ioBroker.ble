@@ -180,6 +180,7 @@
     "hciDevice": 0,
     "server": "",
     "gateway": "",
+    "pluginList": [],
     "plugins": "",
     "allowEmptyDevices": false,
     "rssiThrottle": 0

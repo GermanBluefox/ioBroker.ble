@@ -29,7 +29,7 @@ First select the **Bluetooth source**, where the BLE advertisements come from:
 
 Settings of older versions keep working: the source is derived from them. A new instance uses a running ble-gateway instance of the same host, if there is one.
 
-In **Monitored services**, enter the UUIDs of the advertised services you want to record (as found in the nRF Connect app), or `*` for all. In **Active plugins**, enter the plugins that decode the data of your devices (see below); they add their services themselves.
+In **Plugins**, select the plugins that decode the data of your devices (see below); they add their services themselves. Plugins that are not in the list, such as `mi-flora`, can be entered in **Further plugins**. Settings of older versions list all plugins as text: the ones of the list move there once. In **Monitored services**, enter the UUIDs of further advertised services you want to record (as found in the nRF Connect app), or `*` for all.
 
 ### Devices
 The tab **Devices** of the settings lists the recorded devices with their signal strength and values. They can be renamed and deleted there.
@@ -78,6 +78,7 @@ This adapter would not have been possible without the great work of @AlCalzone (
 - (GermanBluefox) Updated dependencies, among them @stoprocent/noble 2, yargs 18, ESLint 10 and TypeScript 6
 - (GermanBluefox) The settings start with the Bluetooth source (this host, ble-gateway or a scan server on another computer) and show only the fields it needs
 - (GermanBluefox) The Bluetooth adapter is selected from a list with its name, MAC address and bus, and is stored by its MAC address
+- (GermanBluefox) The plugins are selected from a list that tells which devices they understand; further ones can be entered as text
 - (GermanBluefox) New tab "Devices": lists the recorded devices and scans for new ones in range, which can be added with one click
 - (GermanBluefox) The connection to the scan server on another computer is restored after it was lost, and the server scans for the monitored services of the adapter
 

@@ -12,6 +12,9 @@ declare global {
 			gateway: string;
 			/** MAC address of the Bluetooth controller, or its number N of hciN (older settings) */
 			hciDevice: number | string;
+			/** The plugins selected in the list, in lower case, e.g. ["bthome", "xiaomi"] (missing in older settings) */
+			pluginList: string[];
+			/** Further plugin names, comma separated. Older settings have all plugins here. */
 			plugins: string;
 			allowEmptyDevices: boolean;
 			rssiThrottle: number;

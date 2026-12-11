@@ -33,6 +33,7 @@ var import_i18n = require("./lib/i18n");
 var import_iobroker_objects = require("./lib/iobroker-objects");
 var import_nearby = require("./lib/nearby");
 var import_object_cache = require("./lib/object-cache");
+var import_plugin_settings = require("./lib/plugin-settings");
 var import_scanProcessInterface = require("./lib/scanProcessInterface");
 var import_usedResources = require("./lib/usedResources");
 var import_plugins = __toESM(require("./plugins"));
@@ -71,8 +72,8 @@ const adapter = utils.adapter({
     import_global.Global.objectCache = new import_object_cache.ObjectCache(6e4);
     await import_global.Global.ensureInstanceObjects();
     import_global.Global.adapter.log.info(`loaded plugins: ${import_plugins.default.map((p) => p.name).join(", ")}`);
-    const enabledPluginNames = configuredPlugins().concat("_default");
-    enabledPlugins = import_plugins.default.filter((p) => enabledPluginNames.indexOf(p.name.toLowerCase()) > -1);
+    const enabledPluginNames2 = configuredPlugins().concat("_default");
+    enabledPlugins = import_plugins.default.filter((p) => enabledPluginNames2.indexOf(p.name.toLowerCase()) > -1);
     import_global.Global.adapter.log.info(`enabled plugins: ${enabledPlugins.map((p) => p.name).join(", ")}`);
     if (((_a = adapter.config.services) == null ? void 0 : _a.trim()) === "*") {
       services = [];
@@ -91,7 +92,14 @@ const adapter = utils.adapter({
     await adapter.setStateAsync("options.allowNewDevices", false, true);
     new import_device_management.BleDeviceManagement(adapter, { isUnloading: () => unloading, scanBlocker, scanNearby, addDevices });
     if (!process.env.TESTING) {
-      mode = await determineMode();
+      const changes = {
+        ...(0, import_plugin_settings.migratePluginSettings)(adapter.config.pluginList, adapter.config.plugins)
+      };
+      mode = await determineMode(changes);
+      if (Object.keys(changes).length && await storeNative(changes)) {
+        adapter.log.info(`Settings completed: ${JSON.stringify(changes)}. Restarting with them...`);
+        return;
+      }
       switch (mode) {
         case "gateway":
           startGatewaySubscription(adapter.config.gateway.trim());
@@ -173,13 +181,13 @@ const timers = {
   delay: (ms) => adapter.delay(ms)
 };
 function configuredPlugins() {
-  return (adapter.config.plugins || "").split(",").map((p) => p.trim().toLowerCase()).filter((p) => p !== "");
+  return (0, import_plugin_settings.enabledPluginNames)(adapter.config.pluginList, adapter.config.plugins);
 }
 function configuredServices() {
   const value = (adapter.config.services || "").trim();
   return value === "*" ? [] : value.split(",").map((s) => fixServiceName(s)).filter((s) => s !== "");
 }
-async function determineMode() {
+async function determineMode(changes) {
   var _a, _b, _c, _d;
   const configured = adapter.config.mode;
   if (configured === "local" || configured === "gateway" || configured === "remote") {
@@ -196,7 +204,7 @@ async function determineMode() {
     if (configured === "local") {
       const hciDevice2 = await hciDeviceByMac();
       if (hciDevice2) {
-        await storeNative({ hciDevice: hciDevice2 });
+        changes.hciDevice = hciDevice2;
       }
     }
     return configured;
@@ -216,8 +224,12 @@ async function determineMode() {
   }
   adapter.config.gateway = gateway;
   adapter.log.info(`Bluetooth source: ${detected}`);
+  changes.mode = detected;
+  changes.gateway = gateway;
   const hciDevice = detected === "local" ? await hciDeviceByMac() : void 0;
-  await storeNative({ mode: detected, gateway, ...hciDevice ? { hciDevice } : {} });
+  if (hciDevice) {
+    changes.hciDevice = hciDevice;
+  }
   return detected;
 }
 async function hciDeviceByMac() {
@@ -237,8 +249,10 @@ async function storeNative(native) {
   var _a;
   try {
     await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, { native });
+    return true;
   } catch (e) {
     adapter.log.warn(`Cannot store the settings: ${(_a = e == null ? void 0 : e.message) != null ? _a : e}`);
+    return false;
   }
 }
 async function findGatewayOnThisHost() {
@@ -574,7 +588,14 @@ async function addDevices(devices) {
   }
   const native = {};
   if (newPlugins.length) {
-    native.plugins = [...configuredPlugins(), ...newPlugins.map((p) => p.name)].join(", ");
+    Object.assign(
+      native,
+      (0, import_plugin_settings.withPlugins)(
+        adapter.config.pluginList,
+        adapter.config.plugins,
+        newPlugins.map((p) => p.name)
+      )
+    );
   }
   if (allBecauseNoUuid || receivingAll && newPlugins.length && ((_c = adapter.config.services) == null ? void 0 : _c.trim()) !== "*") {
     native.services = "*";
@@ -583,7 +604,7 @@ async function addDevices(devices) {
   }
   if (Object.keys(native).length) {
     adapter.log.info(`Extending the settings: ${JSON.stringify(native)}`);
-    await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, { native });
+    await storeNative(native);
   }
   return { services: native.services, plugins: newPlugins.map((p) => p.name), allBecauseNoUuid };
 }

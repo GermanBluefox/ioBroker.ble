@@ -75,12 +75,31 @@
 					"newLine": true,
 					"xs": 12
 				},
-				"services": {
-					"type": "text",
-					"minRows": 2,
-					"maxRows": 10,
-					"label": "Monitored services",
-					"help": "Service data UUIDs as HEX codes (e.g. fe95) or full UUIDs, comma separated. * monitors all services. The plugins add their services themselves.",
+				"pluginList": {
+					"type": "select",
+					"multiple": true,
+					"label": "Plugins",
+					"help": "Decode the data of the devices. Devices without a plugin get their raw data only.",
+					"options": [
+						{
+							"value": "bthome",
+							"label": "BTHome",
+							"noTranslation": true,
+							"description": "BTHome v2, e.g. Shelly BLU, thermometers with ATC/pvvx firmware"
+						},
+						{
+							"value": "ruuvi-tag",
+							"label": "Ruuvi Tag",
+							"noTranslation": true,
+							"description": "RuuviTag sensors: temperature, humidity, air pressure, movement"
+						},
+						{
+							"value": "xiaomi",
+							"label": "Xiaomi",
+							"noTranslation": true,
+							"description": "Xiaomi MiBeacon sensors, e.g. Flower Care (Mi Flora), Mijia thermometer"
+						}
+					],
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
@@ -90,10 +109,21 @@
 				},
 				"plugins": {
 					"type": "text",
+					"label": "Further plugins",
+					"help": "Names of plugins that are not in the list, comma separated",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 6,
+					"xl": 6
+				},
+				"services": {
+					"type": "text",
 					"minRows": 2,
 					"maxRows": 10,
-					"label": "Active plugins",
-					"help": "Plugin names, comma separated: xiaomi (Xiaomi MiBeacon sensors, e.g. Flower Care, Mijia thermometer), ruuvi-tag (Ruuvi Tag), bthome (BTHome v2, e.g. Shelly BLU, ATC/pvvx firmware). Devices without a plugin get their raw data only.",
+					"label": "Monitored services",
+					"help": "Service data UUIDs as HEX codes (e.g. fe95) or full UUIDs, comma separated. * monitors all services. The plugins add their services themselves.",
+					"newLine": true,
 					"xs": 12,
 					"sm": 12,
 					"md": 6,
