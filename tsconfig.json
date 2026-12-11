@@ -11,6 +11,8 @@
 		"allowJs": false,
 		"checkJs": false,
 		"outDir": "./build/",
+		// TypeScript 6 no longer derives it: without it, ts-node fails when the first test only imports from src/lib
+		"rootDir": "./",
 		"removeComments": false,
 		"jsx": "react",
 		// @tsconfig/node* limits the global types to "node", so the test globals have to be listed here
