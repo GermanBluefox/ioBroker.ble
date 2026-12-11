@@ -1,5 +1,4 @@
 "use strict";
-var import_objects = require("alcalzone-shared/objects");
 var import_global = require("../lib/global");
 var import_xiaomi_protocol = require("./lib/xiaomi_protocol");
 var import_plugin = require("./plugin");
@@ -51,18 +50,16 @@ const plugin = {
   },
   createContext: (peripheral) => {
     const data = (0, import_plugin.getServiceData)(peripheral, "fe95");
-    if (data == void 0)
-      return;
+    if (data == void 0) return;
     import_global.Global.adapter.log.debug(`xiaomi >> got data: ${data.toString("hex")}`);
     const event = parseAdvertisementEvent(data);
-    if (event == void 0)
-      return;
+    if (event == void 0) return;
     return { event };
   },
   defineObjects: (context) => {
-    if (context == void 0 || context.event == void 0)
-      return;
+    if (context == void 0 || context.event == void 0) return;
     const deviceObject = {
+      // no special definitions neccessary
       common: void 0,
       native: void 0
     };
@@ -198,9 +195,8 @@ const plugin = {
     return ret;
   },
   getValues: (context) => {
-    if (context == null || context.event == null)
-      return;
-    for (const [prop, value] of (0, import_objects.entries)(context.event)) {
+    if (context == null || context.event == null) return;
+    for (const [prop, value] of Object.entries(context.event)) {
       import_global.Global.adapter.log.debug(`xiaomi >> got ${prop} update => ${value}`);
     }
     return context.event;

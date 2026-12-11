@@ -21,9 +21,10 @@ __export(object_polyfill_exports, {
   stripUndefinedProperties: () => stripUndefinedProperties
 });
 module.exports = __toCommonJS(object_polyfill_exports);
-var import_objects = require("alcalzone-shared/objects");
 function stripUndefinedProperties(obj) {
-  return (0, import_objects.composeObject)((0, import_objects.entries)(obj).filter(([_key, value]) => value != null));
+  return Object.fromEntries(
+    Object.entries(obj).filter(([_key, value]) => value != null)
+  );
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

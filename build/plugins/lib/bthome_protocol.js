@@ -466,6 +466,7 @@ class BTHomeAdvertisement {
         };
         if (eventId !== 0) {
           event.event = {
+            // @ts-expect-error
             event: ["rotate left", "rotate right"][eventId - 1],
             steps: data[2]
           };

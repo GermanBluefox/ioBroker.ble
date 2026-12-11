@@ -1,0 +1,17 @@
+{
+	"Remote server": "Удалённый сервер",
+	"When set, the local bluetooth adapter is not used": "Если указан, локальный Bluetooth-адаптер не используется",
+	"ble-gateway instance": "Экземпляр ble-gateway",
+	"When set, the advertisements come from the ble-gateway adapter, which shares one bluetooth adapter with other adapters. The local bluetooth adapter and the remote server are not used then.": "Если указан, объявления поступают от адаптера ble-gateway, который делит один Bluetooth-адаптер с другими адаптерами. Локальный Bluetooth-адаптер и удалённый сервер в этом случае не используются.",
+	"Bluetooth device (hciX)": "Bluetooth-устройство (hciX)",
+	"The number X of the bluetooth adapter hciX. On Linux it can be determined with `hciconfig`.": "Номер X Bluetooth-адаптера hciX. В Linux его можно узнать с помощью `hciconfig`.",
+	"RSSI update interval [ms]": "Интервал обновления RSSI [мс]",
+	"Too frequent updates can slow down the admin.": "Слишком частые обновления могут замедлить админ.",
+	"Monitored services": "Отслеживаемые сервисы",
+	"Service data UUIDs as HEX codes (e.g. fe95) or full UUIDs, comma separated. * monitors all services.": "UUID данных сервисов в виде HEX-кодов (например, fe95) или полных UUID через запятую. * отслеживает все сервисы.",
+	"Active plugins": "Активные плагины",
+	"Plugin names, comma separated.": "Имена плагинов через запятую.",
+	"Allow creation of devices without advertised data": "Создавать устройства без объявленных данных",
+	"Accept new devices": "Принимать новые устройства",
+	"This will be automatically disabled after 5 minutes.": "Автоматически отключается через 5 минут."
+}

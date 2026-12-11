@@ -1,5 +1,5 @@
 /** noble-Treiber-Instanz */
-import type { Peripheral } from "@stoprocent/noble";
+import type { Noble, Peripheral } from "@stoprocent/noble";
 import { createServer, type AddressInfo, type Server, type Socket } from "net";
 import { pick } from "./lib/misc";
 import {
@@ -8,10 +8,11 @@ import {
 	type PeripheralInfo,
 	type ScanMessage,
 } from "./lib/scanProcessInterface";
-import yargs = require("yargs");
+import yargs from "yargs";
 
 /** Define command line arguments */
-const argv = yargs
+// Since yargs 18 the module exports the factory instead of a ready instance
+const argv = yargs(process.argv.slice(2))
 	.env("IOB_BLE")
 	.strict()
 	.usage("ioBroker.ble scanner process\n\nUsage: $0 [options]")
@@ -43,7 +44,7 @@ const argv = yargs
 	})
 	.parseSync();
 
-let noble: typeof import("@stoprocent/noble");
+let noble: Noble;
 let server: Server | undefined;
 const clients: Set<Socket> = new Set();
 
@@ -212,7 +213,7 @@ async function loadNoble() {
 	// load noble driver with the correct device selected
 	process.env.NOBLE_HCI_DEVICE_ID = argv.hciDevice.toString();
 	try {
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
 		noble = require("@stoprocent/noble");
 		if (typeof noble.on !== "function") {
 			// The following commit broke the default exported instance of noble:

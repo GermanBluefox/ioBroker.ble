@@ -10,11 +10,14 @@ function parseData(raw) {
 const plugin = {
   name: "_default",
   description: "Handles all peripherals that are not handled by other plugins",
+  // Just handle all services we receive already
   advertisedServices: [],
   isHandling: (_p) => true,
+  // No special context necessary. Return the peripheral, so it gets passed to the other methods.
   createContext: (peripheral) => peripheral,
   defineObjects: (peripheral) => {
     const deviceObject = {
+      // no special definitions neccessary
       common: void 0,
       native: void 0
     };
@@ -22,6 +25,7 @@ const plugin = {
     const channelObject = {
       id: channelId,
       common: {
+        // common
         name: "Advertised services",
         role: "info"
       },
@@ -37,6 +41,7 @@ const plugin = {
           common: {
             role: "value",
             name: "Advertised service " + uuid,
+            // TODO: create readable names
             desc: "",
             type: "mixed",
             read: true,

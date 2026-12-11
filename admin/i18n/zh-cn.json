@@ -1,0 +1,17 @@
+{
+	"Remote server": "远程服务器",
+	"When set, the local bluetooth adapter is not used": "设置后，将不使用本地蓝牙适配器",
+	"ble-gateway instance": "ble-gateway 实例",
+	"When set, the advertisements come from the ble-gateway adapter, which shares one bluetooth adapter with other adapters. The local bluetooth adapter and the remote server are not used then.": "设置后，广播数据来自 ble-gateway 适配器，它与其他适配器共享一个蓝牙适配器。此时不使用本地蓝牙适配器和远程服务器。",
+	"Bluetooth device (hciX)": "蓝牙设备 (hciX)",
+	"The number X of the bluetooth adapter hciX. On Linux it can be determined with `hciconfig`.": "蓝牙适配器 hciX 的编号 X。在 Linux 上可以用 `hciconfig` 查看。",
+	"RSSI update interval [ms]": "RSSI 更新间隔 [ms]",
+	"Too frequent updates can slow down the admin.": "更新过于频繁可能会使管理界面变慢。",
+	"Monitored services": "监控的服务",
+	"Service data UUIDs as HEX codes (e.g. fe95) or full UUIDs, comma separated. * monitors all services.": "服务数据的 UUID，可以是 HEX 代码（例如 fe95）或完整 UUID，用逗号分隔。* 表示监控所有服务。",
+	"Active plugins": "已启用的插件",
+	"Plugin names, comma separated.": "插件名称，用逗号分隔。",
+	"Allow creation of devices without advertised data": "创建没有广播数据的设备",
+	"Accept new devices": "接受新设备",
+	"This will be automatically disabled after 5 minutes.": "5 分钟后自动禁用。"
+}

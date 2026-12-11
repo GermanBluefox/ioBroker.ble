@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["../../src/lib/object-polyfill.ts"],
-  "sourcesContent": ["\uFEFFimport { composeObject, entries } from \"alcalzone-shared/objects\";\n\nexport function stripUndefinedProperties<T = any>(\n\tobj: Record<string, T>,\n): Record<string, T> {\n\treturn composeObject(entries(obj).filter(([_key, value]) => value != null));\n}\n"],
-  "mappings": ";;;;;;;;;;;;;;;;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAC,qBAAuC;AAEjC,SAAS,yBACf,KACoB;AACpB,aAAO,kCAAc,wBAAQ,GAAG,EAAE,OAAO,CAAC,CAAC,MAAM,KAAK,MAAM,SAAS,IAAI,CAAC;AAC3E;",
+  "sourcesContent": ["\uFEFFexport function stripUndefinedProperties<T = any>(\n\tobj: Record<string, T>,\n): Record<string, T> {\n\treturn Object.fromEntries(\n\t\tObject.entries(obj).filter(([_key, value]) => value != null),\n\t);\n}\n"],
+  "mappings": ";;;;;;;;;;;;;;;;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAQ,SAAS,yBAChB,KACoB;AACpB,SAAO,OAAO;AAAA,IACb,OAAO,QAAQ,GAAG,EAAE,OAAO,CAAC,CAAC,MAAM,KAAK,MAAM,SAAS,IAAI;AAAA,EAC5D;AACD;",
   "names": []
 }

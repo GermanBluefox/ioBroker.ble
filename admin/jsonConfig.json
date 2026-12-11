@@ -1,0 +1,100 @@
+{
+	"i18n": true,
+	"type": "panel",
+	"items": {
+		"server": {
+			"type": "text",
+			"label": "Remote server",
+			"help": "When set, the local bluetooth adapter is not used",
+			"placeholder": "address:port",
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"gateway": {
+			"type": "instance",
+			"adapter": "ble-gateway",
+			"allowDeactivate": true,
+			"label": "ble-gateway instance",
+			"help": "When set, the advertisements come from the ble-gateway adapter, which shares one bluetooth adapter with other adapters. The local bluetooth adapter and the remote server are not used then.",
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"hciDevice": {
+			"type": "number",
+			"min": 0,
+			"label": "Bluetooth device (hciX)",
+			"help": "The number X of the bluetooth adapter hciX. On Linux it can be determined with `hciconfig`.",
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"rssiThrottle": {
+			"type": "number",
+			"min": 0,
+			"max": 10000,
+			"label": "RSSI update interval [ms]",
+			"help": "Too frequent updates can slow down the admin.",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"services": {
+			"type": "text",
+			"minRows": 3,
+			"maxRows": 10,
+			"label": "Monitored services",
+			"help": "Service data UUIDs as HEX codes (e.g. fe95) or full UUIDs, comma separated. * monitors all services.",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 6,
+			"xl": 6
+		},
+		"plugins": {
+			"type": "text",
+			"minRows": 3,
+			"maxRows": 10,
+			"label": "Active plugins",
+			"help": "Plugin names, comma separated.",
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 6,
+			"xl": 6
+		},
+		"allowEmptyDevices": {
+			"type": "checkbox",
+			"label": "Allow creation of devices without advertised data",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 6,
+			"xl": 6
+		},
+		"_allowNewDevices": {
+			"type": "state",
+			"oid": "options.allowNewDevices",
+			"control": "switch",
+			"label": "Accept new devices",
+			"help": "This will be automatically disabled after 5 minutes.",
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 6,
+			"xl": 6
+		}
+	}
+}

@@ -14,6 +14,10 @@ var __copyProps = (to, from, except, desc) => {
   return to;
 };
 var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
   isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
   mod
 ));
@@ -51,8 +55,7 @@ const plugin = {
     return ret;
   },
   createContext: (peripheral) => {
-    if (!peripheral.advertisement)
-      return;
+    if (!peripheral.advertisement) return;
     let data = (0, import_plugin.getServiceData)(peripheral, serviceUUID);
     if (data != void 0) {
       const url = data.toString("utf8");
@@ -60,8 +63,7 @@ const plugin = {
         `ruuvi-tag >> got url: ${data.toString("utf8")}`
       );
       const parsedUrl = nodeUrl.parse(url);
-      if (!parsedUrl.hash)
-        return;
+      if (!parsedUrl.hash) return;
       data = Buffer.from(parsedUrl.hash, "base64");
       return (0, import_ruuvi_tag_protocol.parseDataFormat2or4)(data);
     } else if (peripheral.advertisement.manufacturerData != null && peripheral.advertisement.manufacturerData.length > 0) {
@@ -90,9 +92,9 @@ const plugin = {
     }
   },
   defineObjects: (context) => {
-    if (context == void 0)
-      return;
+    if (context == void 0) return;
     const deviceObject = {
+      // no special definitions neccessary
       common: {
         name: "Ruuvi Tag"
       },
@@ -240,8 +242,7 @@ const plugin = {
     return ret;
   },
   getValues: (context) => {
-    if (context == null)
-      return;
+    if (context == null) return;
     const {
       dataFormat,
       beaconID,
@@ -252,12 +253,9 @@ const plugin = {
     const { acceleration, ...ret } = remainder;
     if (acceleration != null) {
       const { x, y, z } = acceleration;
-      if (x != null)
-        ret.accelerationX = x;
-      if (y != null)
-        ret.accelerationY = y;
-      if (z != null)
-        ret.accelerationZ = z;
+      if (x != null) ret.accelerationX = x;
+      if (y != null) ret.accelerationY = y;
+      if (z != null) ret.accelerationZ = z;
     }
     return ret;
   }

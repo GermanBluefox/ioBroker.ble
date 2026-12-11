@@ -24,12 +24,10 @@ const plugin = {
   },
   createContext: (peripheral) => {
     const data = (0, import_plugin.getServiceData)(peripheral, "fcd2");
-    if (data == void 0)
-      return;
+    if (data == void 0) return;
     import_global.Global.adapter.log.debug(`bthome >> got data: ${data.toString("hex")}`);
     const advertisement = parseAdvertisement(data);
-    if (!advertisement)
-      return;
+    if (!advertisement) return;
     return {
       packetId: advertisement.packetId,
       multilevelSensors: advertisement.multilevelSensors,
@@ -40,9 +38,9 @@ const plugin = {
   },
   defineObjects: (context) => {
     var _a, _b, _c, _d;
-    if (context == void 0)
-      return;
+    if (context == void 0) return;
     const deviceObject = {
+      // no special definitions neccessary
       common: void 0,
       native: void 0
     };
@@ -177,8 +175,7 @@ const plugin = {
   },
   getValues: (context) => {
     var _a, _b, _c, _d, _e, _f, _g;
-    if (context == void 0)
-      return;
+    if (context == void 0) return;
     const duplicates = /* @__PURE__ */ new Map();
     const ret = {};
     for (const ms of context.multilevelSensors) {
