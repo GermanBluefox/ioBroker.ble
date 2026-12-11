@@ -13,6 +13,8 @@
 		"outDir": "./build/",
 		"removeComments": false,
 		"jsx": "react",
+		// @tsconfig/node* limits the global types to "node", so the test globals have to be listed here
+		"types": ["node", "@iobroker/types", "mocha", "chai-as-promised", "sinon-chai"],
 		// Required for TS debugging
 		"sourceMap": true,
 		"inlineSourceMap": false

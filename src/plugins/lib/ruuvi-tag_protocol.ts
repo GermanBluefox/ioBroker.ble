@@ -79,8 +79,7 @@ export function parseDataFormat5(data: Buffer): RuuviContext {
 	pressure = pressure !== 0xffff ? (pressure + 50000) / 100 : undefined; // hPa
 
 	let acceleration:
-		| { [key in "x" | "y" | "z"]: number | undefined }
-		| undefined = {
+		{ [key in "x" | "y" | "z"]: number | undefined } | undefined = {
 		x: data.readInt16BE(7),
 		y: data.readInt16BE(9),
 		z: data.readInt16BE(11),
