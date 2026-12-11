@@ -41,6 +41,8 @@ const argv = yargs(process.argv.slice(2))
 
 let noble: Noble;
 let server: Server | undefined;
+/** The services to scan for. Changed by the adapter with a setServices message, empty scans for all devices */
+let scanServices: string[] = argv.services;
 const clients: Set<Socket> = new Set();
 
 function sendAsync(message: ScanMessage, sendHandle?: any, swallowErrors: boolean = true): Promise<void> {
@@ -113,6 +115,9 @@ function handleMessage(msg: InboundMessage): void {
         case 'stopScanning':
             stopScanning();
             break;
+        case 'setServices':
+            void setServices(Array.isArray(msg.services) ? msg.services.map(String) : []);
+            break;
     }
 }
 
@@ -148,12 +153,38 @@ async function startScanning(): Promise<void> {
     await sendAsync({ type: 'connected' });
     await sendAsync({
         type: 'log',
-        message: `starting scan for services ${JSON.stringify(argv.services)}`,
+        message: scanServices.length
+            ? `starting scan for services ${JSON.stringify(scanServices)}`
+            : 'starting scan for all devices',
     });
     // We must allow duplicates in order to support
     noble.on('discover', onDiscover);
-    await noble.startScanningAsync(argv.services, true);
+    await noble.startScanningAsync(scanServices, true);
     isScanning = true;
+}
+
+/** Scans for other services. noble takes a new filter only when the scan starts, so a running scan is restarted */
+async function setServices(services: string[]): Promise<void> {
+    if (JSON.stringify(services) === JSON.stringify(scanServices)) {
+        return;
+    }
+    scanServices = services;
+    if (!isScanning) {
+        return;
+    }
+    try {
+        await noble.stopScanningAsync();
+        await noble.startScanningAsync(scanServices, true);
+        await sendAsync({
+            type: 'log',
+            level: 'debug',
+            message: scanServices.length
+                ? `scanning for services ${JSON.stringify(scanServices)} now`
+                : 'scanning for all devices now',
+        });
+    } catch (error: any) {
+        await sendAsync({ type: 'error', error });
+    }
 }
 
 function stopScanning(): void {
@@ -181,6 +212,22 @@ function maybeStartServer(): Promise<void> {
         server = createServer(socket => {
             console.log('Client connected');
             clients.add(socket);
+
+            // The adapter sends commands too (e.g. the services to scan for), one JSON object per line
+            let receiveBuffer = '';
+            socket.on('data', data => {
+                receiveBuffer += data.toString();
+                let newlineIndex: number;
+                while ((newlineIndex = receiveBuffer.indexOf('\n')) > -1) {
+                    const line = receiveBuffer.slice(0, newlineIndex);
+                    receiveBuffer = receiveBuffer.slice(newlineIndex + 1);
+                    try {
+                        handleMessage(JSON.parse(line) as InboundMessage);
+                    } catch {
+                        console.error(`Invalid command from the client: ${line}`);
+                    }
+                }
+            });
 
             // when the connection is closed, unpipe the streams
             socket.on('close', () => {

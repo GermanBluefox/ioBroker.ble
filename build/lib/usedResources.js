@@ -18,14 +18,19 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var usedResources_exports = {};
 __export(usedResources_exports, {
+  bluetoothControllerUsers: () => bluetoothControllerUsers,
   registerUsedResource: () => registerUsedResource
 });
 module.exports = __toCommonJS(usedResources_exports);
 const USED_RESOURCES_FEATURE = "CONTROLLER_USED_RESOURCES";
+function supportsRegistry(adapter) {
+  const resourceAdapter = adapter;
+  return typeof resourceAdapter.supportsFeature === "function" && !!resourceAdapter.supportsFeature.call(adapter, USED_RESOURCES_FEATURE);
+}
 async function registerUsedResource(adapter, type, data) {
   var _a;
   const resourceAdapter = adapter;
-  if (typeof resourceAdapter.registerUsedResource !== "function" || typeof resourceAdapter.supportsFeature !== "function" || !resourceAdapter.supportsFeature.call(adapter, USED_RESOURCES_FEATURE)) {
+  if (typeof resourceAdapter.registerUsedResource !== "function" || !supportsRegistry(adapter)) {
     return false;
   }
   try {
@@ -38,8 +43,35 @@ async function registerUsedResource(adapter, type, data) {
     return false;
   }
 }
+async function bluetoothControllerUsers(adapter) {
+  var _a, _b;
+  const result = /* @__PURE__ */ new Map();
+  const resourceAdapter = adapter;
+  if (typeof resourceAdapter.getHostUsedResources !== "function" || !supportsRegistry(adapter)) {
+    return result;
+  }
+  try {
+    const entries = await resourceAdapter.getHostUsedResources.call(adapter, "bluetooth");
+    for (const entry of entries || []) {
+      const hci = typeof ((_a = entry == null ? void 0 : entry.data) == null ? void 0 : _a.hci) === "string" ? entry.data.hci.trim().toLowerCase() : "";
+      const instance = entry == null ? void 0 : entry.instance;
+      if (!/^hci\d+$/.test(hci) || !instance || instance === adapter.namespace) {
+        continue;
+      }
+      const users = result.get(hci) || [];
+      if (!users.some((u) => u.instance === instance)) {
+        users.push({ instance, running: entry.isBlocked !== false });
+      }
+      result.set(hci, users);
+    }
+  } catch (err) {
+    adapter.log.debug(`Cannot read the used Bluetooth controllers: ${(_b = err == null ? void 0 : err.message) != null ? _b : err}`);
+  }
+  return result;
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  bluetoothControllerUsers,
   registerUsedResource
 });
 //# sourceMappingURL=usedResources.js.map

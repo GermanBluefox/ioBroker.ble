@@ -21,12 +21,27 @@ sudo setcap cap_net_raw+eip $(eval readlink -f `which node`)
 which requires `libcap2-bin` to be installed.
 
 ## Configuration
-If you have multiple bluetooth devices on your system, enter the number X of the one to use (`hciX`, see `hciconfig`) in **Bluetooth device (hciX)**.
-In **Monitored services**, enter all UUIDs of the advertised services you want to record (as found in the nRF Connect app).
+First select the **Bluetooth source**, where the BLE advertisements come from:
 
-### Sharing the bluetooth adapter with other adapters (ble-gateway)
-Only one process can use a bluetooth adapter at a time. If other adapters need Bluetooth too, install the [ble-gateway](https://github.com/ioBroker/ioBroker.ble-gateway) adapter: it owns the bluetooth adapter and shares the received advertisements with all subscribed adapters.
-Select its instance (e.g. `ble-gateway.0`) in **ble-gateway instance**. The local bluetooth adapter and the remote server are not used then; the monitored services and plugins work the same way.
+* **Bluetooth adapter of this host**: the adapter scans itself. Select the **Bluetooth adapter** (dongle) in the list: it shows the name, the MAC address and the bus (USB/UART) of each adapter, and marks an adapter that another instance uses already (⚠, needs js-controller 8). The adapter is stored by its MAC address, which - unlike the number `hciX` - does not change after a reboot. The adapter reports the used Bluetooth adapter to js-controller 8, which warns when it is used twice.
+* **Shared with other adapters (ble-gateway)**: only one program can scan with a Bluetooth adapter at a time. If other adapters need Bluetooth too (e.g. victron-ble, mopeka), install the [ble-gateway](https://github.com/ioBroker/ioBroker.ble-gateway) adapter: it owns the Bluetooth adapter and shares the received advertisements with all subscribed adapters. Select its instance in **ble-gateway instance**.
+* **Scan server on another computer**: another computer scans with its own Bluetooth adapter and sends the advertisements over the network, see [Scanning on another computer](#scanning-on-another-computer).
+
+Settings of older versions keep working: the source is derived from them. A new instance uses a running ble-gateway instance of the same host, if there is one.
+
+In **Monitored services**, enter the UUIDs of the advertised services you want to record (as found in the nRF Connect app), or `*` for all. In **Active plugins**, enter the plugins that decode the data of your devices (see below); they add their services themselves.
+
+### Devices
+The tab **Devices** of the settings lists the recorded devices with their signal strength and values. They can be renamed and deleted there.
+**Scan for devices** receives all devices in range for a few seconds - not only the monitored services - and lists the new ones with their name, MAC address, signal strength, services, manufacturer and the plugin that understands their data. The selected devices are created right away; if they need it, their services are added to the monitored services and their plugin is switched on (the adapter restarts then).
+
+### Scanning on another computer
+The scan process of the adapter can run as a server on another computer with Bluetooth, e.g. a Raspberry Pi closer to the devices. Copy [`bin/blerp.js`](bin/blerp.js) from this repository to that computer, install the Bluetooth library next to it and start it:
+```bash
+npm install @stoprocent/noble
+node blerp.js --listenPort 8734 --hciDevice 0
+```
+Then select **Scan server on another computer** in the settings and enter its address as `host:port`, e.g. `192.168.1.20:8734`. The adapter sends the monitored services to the server and connects again when the connection is lost. Servers of older versions scan for the services of their command line (`-s fe95 ...`).
 
 ## Plugin system
 The adapter supports extension via plugins. Those define which advertised services should be listened to and how to translate the data. The plugin structure is defined in https://github.com/AlCalzone/ioBroker.ble/blob/master/src/plugins/plugin.ts and an example of a working plugin is defined here https://github.com/AlCalzone/ioBroker.ble/blob/master/src/plugins/_default.ts
@@ -61,6 +76,10 @@ This adapter would not have been possible without the great work of @AlCalzone (
 - (GermanBluefox) The used Bluetooth adapter (HCI device) is reported to js-controller 8, which warns when it is used twice
 - (GermanBluefox) The settings page uses JSON config now; the React page and its dependencies were removed
 - (GermanBluefox) Updated dependencies, among them @stoprocent/noble 2, yargs 18, ESLint 10 and TypeScript 6
+- (GermanBluefox) The settings start with the Bluetooth source (this host, ble-gateway or a scan server on another computer) and show only the fields it needs
+- (GermanBluefox) The Bluetooth adapter is selected from a list with its name, MAC address and bus, and is stored by its MAC address
+- (GermanBluefox) New tab "Devices": lists the recorded devices and scans for new ones in range, which can be added with one click
+- (GermanBluefox) The connection to the scan server on another computer is restored after it was lost, and the server scans for the monitored services of the adapter
 
 ### 0.14.1 (2025-02-09)
 * Fixed compatibility issues with newer OS and Node.js versions (#874)

@@ -145,6 +145,9 @@
     "tier": 2,
     "type": "hardware",
     "messagebox": true,
+    "supportedMessages": {
+      "deviceManager": true
+    },
     "compact": false,
     "connectionType": "local",
     "dataSource": "push",
@@ -172,6 +175,7 @@
     ]
   },
   "native": {
+    "mode": "",
     "services": "",
     "hciDevice": 0,
     "server": "",

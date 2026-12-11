@@ -11,6 +11,11 @@ export type InboundMessage =
       }
     | {
           type: 'stopScanning';
+      }
+    | {
+          /** Scan for other services from now on. An empty list scans for all devices */
+          type: 'setServices';
+          services: string[];
       };
 
 export type ScanMessage =

@@ -1,100 +1,161 @@
 {
 	"i18n": true,
-	"type": "panel",
+	"type": "tabs",
 	"items": {
-		"server": {
-			"type": "text",
-			"label": "Remote server",
-			"help": "When set, the local bluetooth adapter is not used",
-			"placeholder": "address:port",
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
+		"_main": {
+			"type": "panel",
+			"label": "Main settings",
+			"items": {
+				"mode": {
+					"type": "select",
+					"label": "Bluetooth source",
+					"help": "Where the BLE advertisements come from",
+					"options": [
+						{ "value": "local", "label": "Bluetooth adapter of this host" },
+						{ "value": "gateway", "label": "Shared with other adapters (ble-gateway)" },
+						{ "value": "remote", "label": "Scan server on another computer" }
+					],
+					"defaultFunc": "data.gateway ? 'gateway' : (data.server ? 'remote' : 'local')",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"hciDevice": {
+					"type": "selectSendTo",
+					"command": "listHciAdapters",
+					"jsonData": "{\"current\": \"${data.hciDevice}\"}",
+					"manual": true,
+					"noTranslation": true,
+					"hidden": "data.mode === 'gateway' || data.mode === 'remote'",
+					"label": "Bluetooth adapter",
+					"help": "The Bluetooth adapter (dongle) used for scanning. It is stored by its MAC address, which does not change after a reboot like the number hciX can. ⚠ marks an adapter another instance uses already.",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"gateway": {
+					"type": "instance",
+					"adapter": "ble-gateway",
+					"hidden": "data.mode !== 'gateway'",
+					"label": "ble-gateway instance",
+					"help": "The ble-gateway adapter owns the Bluetooth adapter and shares the received advertisements with all adapters that need Bluetooth, e.g. victron-ble or mopeka. Use it when more than one adapter uses Bluetooth on this host.",
+					"helpLink": "https://github.com/ioBroker/ioBroker.ble-gateway#readme",
+					"validator": "data.mode !== 'gateway' || !!data.gateway",
+					"validatorErrorText": "Select a ble-gateway instance",
+					"validatorNoSaveOnError": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"server": {
+					"type": "text",
+					"hidden": "data.mode !== 'remote'",
+					"label": "Address of the scan server",
+					"placeholder": "192.168.1.20:8734",
+					"help": "host:port of a computer that runs the scan server of this adapter (bin/blerp.js, port 8734 by default). It scans with its own Bluetooth adapter and sends the advertisements over the network - for a host without Bluetooth, or to receive devices that are out of range.",
+					"helpLink": "https://github.com/iobroker-community-adapters/ioBroker.ble#scanning-on-another-computer",
+					"validator": "data.mode !== 'remote' || /^[^\\s:]+:\\d+$/.test(data.server || '')",
+					"validatorErrorText": "Enter the address as host:port",
+					"validatorNoSaveOnError": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"_recordingHeader": {
+					"type": "header",
+					"text": "Recording",
+					"size": 4,
+					"newLine": true,
+					"xs": 12
+				},
+				"services": {
+					"type": "text",
+					"minRows": 2,
+					"maxRows": 10,
+					"label": "Monitored services",
+					"help": "Service data UUIDs as HEX codes (e.g. fe95) or full UUIDs, comma separated. * monitors all services. The plugins add their services themselves.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 6,
+					"xl": 6
+				},
+				"plugins": {
+					"type": "text",
+					"minRows": 2,
+					"maxRows": 10,
+					"label": "Active plugins",
+					"help": "Plugin names, comma separated: xiaomi (Xiaomi MiBeacon sensors, e.g. Flower Care, Mijia thermometer), ruuvi-tag (Ruuvi Tag), bthome (BTHome v2, e.g. Shelly BLU, ATC/pvvx firmware). Devices without a plugin get their raw data only.",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 6,
+					"xl": 6
+				},
+				"rssiThrottle": {
+					"type": "number",
+					"min": 0,
+					"max": 10000,
+					"label": "RSSI update interval [ms]",
+					"help": "Too frequent updates can slow down the admin.",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"allowEmptyDevices": {
+					"type": "checkbox",
+					"label": "Allow creation of devices without advertised data",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"_allowNewDevices": {
+					"type": "state",
+					"oid": "options.allowNewDevices",
+					"control": "switch",
+					"label": "Accept new devices",
+					"help": "Records every new device that sends a monitored service. This will be automatically disabled after 5 minutes. To add single devices, use the scan in the tab Devices.",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				}
+			}
 		},
-		"gateway": {
-			"type": "instance",
-			"adapter": "ble-gateway",
-			"allowDeactivate": true,
-			"label": "ble-gateway instance",
-			"help": "When set, the advertisements come from the ble-gateway adapter, which shares one bluetooth adapter with other adapters. The local bluetooth adapter and the remote server are not used then.",
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
-		},
-		"hciDevice": {
-			"type": "number",
-			"min": 0,
-			"label": "Bluetooth device (hciX)",
-			"help": "The number X of the bluetooth adapter hciX. On Linux it can be determined with `hciconfig`.",
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
-		},
-		"rssiThrottle": {
-			"type": "number",
-			"min": 0,
-			"max": 10000,
-			"label": "RSSI update interval [ms]",
-			"help": "Too frequent updates can slow down the admin.",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
-		},
-		"services": {
-			"type": "text",
-			"minRows": 3,
-			"maxRows": 10,
-			"label": "Monitored services",
-			"help": "Service data UUIDs as HEX codes (e.g. fe95) or full UUIDs, comma separated. * monitors all services.",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 6,
-			"xl": 6
-		},
-		"plugins": {
-			"type": "text",
-			"minRows": 3,
-			"maxRows": 10,
-			"label": "Active plugins",
-			"help": "Plugin names, comma separated.",
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 6,
-			"xl": 6
-		},
-		"allowEmptyDevices": {
-			"type": "checkbox",
-			"label": "Allow creation of devices without advertised data",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 6,
-			"xl": 6
-		},
-		"_allowNewDevices": {
-			"type": "state",
-			"oid": "options.allowNewDevices",
-			"control": "switch",
-			"label": "Accept new devices",
-			"help": "This will be automatically disabled after 5 minutes.",
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 6,
-			"xl": 6
+		"_devices": {
+			"type": "panel",
+			"label": "Devices",
+			"items": {
+				"_dm": {
+					"type": "deviceManager",
+					"xs": 12,
+					"style": {
+						"width": "100%",
+						"height": "100%",
+						"overflow": "hidden"
+					}
+				}
+			},
+			"style": {
+				"width": "100%",
+				"height": "100%",
+				"overflow": "hidden"
+			}
 		}
 	}
 }

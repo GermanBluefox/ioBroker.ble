@@ -5726,6 +5726,7 @@ var argv = yargs_default(process.argv.slice(2)).env("IOB_BLE").strict().usage("i
 }).parseSync();
 var noble;
 var server;
+var scanServices = argv.services;
 var clients = /* @__PURE__ */ new Set();
 function sendAsync(message, sendHandle, swallowErrors = true) {
   if (process.send) {
@@ -5790,6 +5791,9 @@ function handleMessage(msg) {
     case "stopScanning":
       stopScanning();
       break;
+    case "setServices":
+      void setServices(Array.isArray(msg.services) ? msg.services.map(String) : []);
+      break;
   }
 }
 function serializePeripheral(peripheral) {
@@ -5822,11 +5826,31 @@ async function startScanning() {
   await sendAsync({ type: "connected" });
   await sendAsync({
     type: "log",
-    message: `starting scan for services ${JSON.stringify(argv.services)}`
+    message: scanServices.length ? `starting scan for services ${JSON.stringify(scanServices)}` : "starting scan for all devices"
   });
   noble.on("discover", onDiscover);
-  await noble.startScanningAsync(argv.services, true);
+  await noble.startScanningAsync(scanServices, true);
   isScanning = true;
+}
+async function setServices(services) {
+  if (JSON.stringify(services) === JSON.stringify(scanServices)) {
+    return;
+  }
+  scanServices = services;
+  if (!isScanning) {
+    return;
+  }
+  try {
+    await noble.stopScanningAsync();
+    await noble.startScanningAsync(scanServices, true);
+    await sendAsync({
+      type: "log",
+      level: "debug",
+      message: scanServices.length ? `scanning for services ${JSON.stringify(scanServices)} now` : "scanning for all devices now"
+    });
+  } catch (error) {
+    await sendAsync({ type: "error", error });
+  }
 }
 function stopScanning() {
   if (!isScanning) {
@@ -5849,6 +5873,20 @@ function maybeStartServer() {
     server = (0, import_net.createServer)((socket) => {
       console.log("Client connected");
       clients.add(socket);
+      let receiveBuffer = "";
+      socket.on("data", (data) => {
+        receiveBuffer += data.toString();
+        let newlineIndex;
+        while ((newlineIndex = receiveBuffer.indexOf("\n")) > -1) {
+          const line = receiveBuffer.slice(0, newlineIndex);
+          receiveBuffer = receiveBuffer.slice(newlineIndex + 1);
+          try {
+            handleMessage(JSON.parse(line));
+          } catch {
+            console.error(`Invalid command from the client: ${line}`);
+          }
+        }
+      });
       socket.on("close", () => {
         console.log("Client disconnected");
         clients.delete(socket);
