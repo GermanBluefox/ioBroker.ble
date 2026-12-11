@@ -19,6 +19,7 @@ import {
 	type PeripheralInfo,
 	type ScanMessage,
 } from "./lib/scanProcessInterface";
+import { registerUsedResource } from "./lib/usedResources";
 // Load all registered plugins
 import { Socket } from "net";
 import plugins from "./plugins";
@@ -390,6 +391,16 @@ function handleMessage(message: ScanMessage) {
 			break;
 		case "driverState":
 			adapter.setState("info.driverState", message.driverState, true);
+			// The local scan process (not a remote BLE server) uses the HCI device of this host
+			if (
+				message.driverState === "poweredOn" &&
+				scanProcess &&
+				process.platform === "linux"
+			) {
+				void registerUsedResource(adapter, "bluetooth", {
+					hci: `hci${adapter.config.hciDevice || 0}`,
+				});
+			}
 			break;
 		case "error": // fall through
 		case "fatal":
