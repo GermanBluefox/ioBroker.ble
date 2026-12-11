@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["../../src/lib/object-polyfill.ts"],
-  "sourcesContent": ["\uFEFFexport function stripUndefinedProperties<T = any>(\n\tobj: Record<string, T>,\n): Record<string, T> {\n\treturn Object.fromEntries(\n\t\tObject.entries(obj).filter(([_key, value]) => value != null),\n\t);\n}\n"],
-  "mappings": ";;;;;;;;;;;;;;;;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAQ,SAAS,yBAChB,KACoB;AACpB,SAAO,OAAO;AAAA,IACb,OAAO,QAAQ,GAAG,EAAE,OAAO,CAAC,CAAC,MAAM,KAAK,MAAM,SAAS,IAAI;AAAA,EAC5D;AACD;",
+  "sourcesContent": ["\uFEFFexport function stripUndefinedProperties<T = any>(obj: Record<string, T>): Record<string, T> {\n    return Object.fromEntries(Object.entries(obj).filter(([_key, value]) => value != null));\n}\n"],
+  "mappings": ";;;;;;;;;;;;;;;;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAQ,SAAS,yBAAkC,KAA2C;AAC1F,SAAO,OAAO,YAAY,OAAO,QAAQ,GAAG,EAAE,OAAO,CAAC,CAAC,MAAM,KAAK,MAAM,SAAS,IAAI,CAAC;AAC1F;",
   "names": []
 }

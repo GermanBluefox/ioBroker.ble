@@ -22,9 +22,7 @@ __export(object_polyfill_exports, {
 });
 module.exports = __toCommonJS(object_polyfill_exports);
 function stripUndefinedProperties(obj) {
-  return Object.fromEntries(
-    Object.entries(obj).filter(([_key, value]) => value != null)
-  );
+  return Object.fromEntries(Object.entries(obj).filter(([_key, value]) => value != null));
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

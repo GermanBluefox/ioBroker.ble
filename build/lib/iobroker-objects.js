@@ -25,9 +25,7 @@ __export(iobroker_objects_exports, {
 module.exports = __toCommonJS(iobroker_objects_exports);
 var import_global = require("./global");
 async function extendDevice(deviceId, peripheral, object) {
-  const original = await import_global.Global.objectCache.getObject(
-    `${import_global.Global.adapter.namespace}.${deviceId}`
-  );
+  const original = await import_global.Global.objectCache.getObject(`${import_global.Global.adapter.namespace}.${deviceId}`);
   const updated = {
     type: "device",
     common: {
@@ -45,16 +43,12 @@ async function extendDevice(deviceId, peripheral, object) {
     }
   };
   if (original == null || JSON.stringify(original.common) !== JSON.stringify(updated.common) || JSON.stringify(original.native) !== JSON.stringify(updated.native)) {
-    import_global.Global.adapter.log.debug(
-      `${original == null ? "creating" : "updating"} device object ${deviceId}`
-    );
+    import_global.Global.adapter.log.debug(`${original == null ? "creating" : "updating"} device object ${deviceId}`);
     await import_global.Global.adapter.setObjectAsync(deviceId, updated);
   }
 }
 async function extendChannel(channelId, object) {
-  const original = await import_global.Global.objectCache.getObject(
-    `${import_global.Global.adapter.namespace}.${channelId}`
-  );
+  const original = await import_global.Global.objectCache.getObject(`${import_global.Global.adapter.namespace}.${channelId}`);
   const updated = {
     type: "channel",
     common: {
@@ -68,16 +62,12 @@ async function extendChannel(channelId, object) {
     }
   };
   if (original == null || JSON.stringify(original.common) !== JSON.stringify(updated.common) || JSON.stringify(original.native) !== JSON.stringify(updated.native)) {
-    import_global.Global.adapter.log.debug(
-      `${original == null ? "creating" : "updating"} channel object ${channelId}`
-    );
+    import_global.Global.adapter.log.debug(`${original == null ? "creating" : "updating"} channel object ${channelId}`);
     await import_global.Global.adapter.setObjectAsync(channelId, updated);
   }
 }
 async function extendState(stateId, object) {
-  const original = await import_global.Global.objectCache.getObject(
-    `${import_global.Global.adapter.namespace}.${stateId}`
-  );
+  const original = await import_global.Global.objectCache.getObject(`${import_global.Global.adapter.namespace}.${stateId}`);
   const updated = {
     type: "state",
     // @ts-expect-error
@@ -95,9 +85,7 @@ async function extendState(stateId, object) {
     }
   };
   if (original == null || JSON.stringify(original.common) !== JSON.stringify(updated.common) || JSON.stringify(original.native) !== JSON.stringify(updated.native)) {
-    import_global.Global.adapter.log.debug(
-      `${original == null ? "creating" : "updating"} state object ${stateId}`
-    );
+    import_global.Global.adapter.log.debug(`${original == null ? "creating" : "updating"} state object ${stateId}`);
     await import_global.Global.adapter.setObjectAsync(stateId, updated);
   }
 }

@@ -46,7 +46,7 @@ const plugin = {
     try {
       const ctx = plugin.createContext(peripheral);
       ret = ctx != null;
-    } catch (e) {
+    } catch {
     }
     testedPeripherals.set(peripheral.id, {
       timestamp: Date.now(),
@@ -55,44 +55,39 @@ const plugin = {
     return ret;
   },
   createContext: (peripheral) => {
-    if (!peripheral.advertisement) return;
+    if (!peripheral.advertisement) {
+      return;
+    }
     let data = (0, import_plugin.getServiceData)(peripheral, serviceUUID);
     if (data != void 0) {
       const url = data.toString("utf8");
-      import_global.Global.adapter.log.debug(
-        `ruuvi-tag >> got url: ${data.toString("utf8")}`
-      );
+      import_global.Global.adapter.log.debug(`ruuvi-tag >> got url: ${data.toString("utf8")}`);
       const parsedUrl = nodeUrl.parse(url);
-      if (!parsedUrl.hash) return;
+      if (!parsedUrl.hash) {
+        return;
+      }
       data = Buffer.from(parsedUrl.hash, "base64");
       return (0, import_ruuvi_tag_protocol.parseDataFormat2or4)(data);
     } else if (peripheral.advertisement.manufacturerData != null && peripheral.advertisement.manufacturerData.length > 0) {
       data = peripheral.advertisement.manufacturerData;
       if (data.length <= 2 || !data.slice(0, 2).equals(manufacturerId)) {
-        import_global.Global.adapter.log.debug(
-          `ruuvi-tag >> got unsupported data: ${data.toString(
-            "hex"
-          )}`
-        );
+        import_global.Global.adapter.log.debug(`ruuvi-tag >> got unsupported data: ${data.toString("hex")}`);
         return;
       }
       data = data.slice(2);
-      import_global.Global.adapter.log.debug(
-        `ruuvi-tag >> got data: ${data.toString("hex")}`
-      );
+      import_global.Global.adapter.log.debug(`ruuvi-tag >> got data: ${data.toString("hex")}`);
       if (data[0] === 3) {
         return (0, import_ruuvi_tag_protocol.parseDataFormat3)(data);
       } else if (data[0] === 5) {
         return (0, import_ruuvi_tag_protocol.parseDataFormat5)(data);
-      } else {
-        import_global.Global.adapter.log.debug(
-          `ruuvi-tag >> unsupported data format ${data[0]}`
-        );
       }
+      import_global.Global.adapter.log.debug(`ruuvi-tag >> unsupported data format ${data[0]}`);
     }
   },
   defineObjects: (context) => {
-    if (context == void 0) return;
+    if (context == void 0) {
+      return;
+    }
     const deviceObject = {
       // no special definitions neccessary
       common: {
@@ -242,20 +237,22 @@ const plugin = {
     return ret;
   },
   getValues: (context) => {
-    if (context == null) return;
-    const {
-      dataFormat,
-      beaconID,
-      macAddress,
-      sequenceNumber,
-      ...remainder
-    } = context;
+    if (context == null) {
+      return;
+    }
+    const { dataFormat, beaconID, macAddress, sequenceNumber, ...remainder } = context;
     const { acceleration, ...ret } = remainder;
     if (acceleration != null) {
       const { x, y, z } = acceleration;
-      if (x != null) ret.accelerationX = x;
-      if (y != null) ret.accelerationY = y;
-      if (z != null) ret.accelerationZ = z;
+      if (x != null) {
+        ret.accelerationX = x;
+      }
+      if (y != null) {
+        ret.accelerationY = y;
+      }
+      if (z != null) {
+        ret.accelerationZ = z;
+      }
     }
     return ret;
   }

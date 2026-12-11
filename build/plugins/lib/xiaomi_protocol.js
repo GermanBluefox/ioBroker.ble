@@ -59,9 +59,8 @@ const valueTransforms = {
   default: (val, eventID) => {
     if (eventID in XiaomiEventIDs_Internal) {
       return { [XiaomiEventIDs_Internal[eventID].toLowerCase()]: val };
-    } else {
-      return { [`unknown (0x${eventID.toString(16)})`]: val };
     }
+    return { [`unknown (0x${eventID.toString(16)})`]: val };
   },
   // TODO: find a nicer way to specify the bit size of temperature - this information exists in the packet!
   Temperature: (val) => ({ temperature: toSigned(val, 16) / 10 }),
@@ -81,9 +80,7 @@ const valueTransforms = {
 class XiaomiAdvertisement {
   constructor(data) {
     if (!data || data.length < 5) {
-      throw new Error(
-        "A xiaomi advertisement frame must be at least 5 bytes long"
-      );
+      throw new Error("A xiaomi advertisement frame must be at least 5 bytes long");
     }
     const frameControl = data.readUInt16LE(0);
     this._version = frameControl >>> 12;
@@ -105,9 +102,7 @@ class XiaomiAdvertisement {
     }
     let offset = 5;
     if (this._hasMacAddress) {
-      this._macAddress = reverseBuffer(
-        data.slice(offset, offset + 6)
-      ).toString("hex");
+      this._macAddress = reverseBuffer(data.slice(offset, offset + 6)).toString("hex");
       offset += 6;
     }
     if (this._hasCapabilities) {
@@ -212,9 +207,8 @@ function parseNumberLE(buf, offset = 0, length = buf.length) {
 function toSigned(unsigned, size) {
   if (unsigned >>> size - 1 === 1) {
     return unsigned - (1 << size);
-  } else {
-    return unsigned;
   }
+  return unsigned;
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

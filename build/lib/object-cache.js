@@ -35,24 +35,26 @@ class ObjectCache {
     this.expiryDuration = expiryDuration;
   }
   cache = /* @__PURE__ */ new Map();
-  expireTimestamps = new import_sorted_list.SortedList(
-    void 0,
-    compareExpireTimestamp
-  );
+  expireTimestamps = new import_sorted_list.SortedList(void 0, compareExpireTimestamp);
   expireTimer;
   /**
    * Retrieves an object from the cache or queries the database if it is not cached yet
+   *
    * @param id The id of the object to retrieve
    */
   async getObject(id) {
     if (!this.cache.has(id)) {
       const ret = await import_global.Global.adapter.getForeignObjectAsync(id);
-      if (ret != null) this.storeObject(ret);
+      if (ret != null) {
+        this.storeObject(ret);
+      }
     }
     return this.retrieveObject(id);
   }
   async objectExists(id) {
-    if (this.cache.has(id)) return true;
+    if (this.cache.has(id)) {
+      return true;
+    }
     const ret = await import_global.Global.adapter.getForeignObjectAsync(id);
     return ret != void 0;
   }
@@ -67,10 +69,10 @@ class ObjectCache {
     }
   }
   rememberForExpiry(id) {
-    if (typeof this.expiryDuration !== "number") return;
-    const existingTimestamp = [...this.expireTimestamps].find(
-      (ets) => ets.id === id
-    );
+    if (typeof this.expiryDuration !== "number") {
+      return;
+    }
+    const existingTimestamp = [...this.expireTimestamps].find((ets) => ets.id === id);
     if (existingTimestamp != null) {
       this.expireTimestamps.remove(existingTimestamp);
     }
@@ -80,15 +82,14 @@ class ObjectCache {
     };
     this.expireTimestamps.add(newTimestamp);
     if (this.expireTimer == null) {
-      this.expireTimer = setTimeout(
-        () => this.expire(),
-        this.expiryDuration
-      );
+      this.expireTimer = setTimeout(() => this.expire(), this.expiryDuration);
     }
   }
   expire() {
     this.expireTimer = void 0;
-    if (this.expireTimestamps.length === 0) return;
+    if (this.expireTimestamps.length === 0) {
+      return;
+    }
     const nextTimestamp = this.expireTimestamps.peekStart();
     const timeDelta = nextTimestamp.timestamp - Date.now();
     if (timeDelta <= 0) {
@@ -98,16 +99,16 @@ class ObjectCache {
     this.setTimerForNextExpiry();
   }
   setTimerForNextExpiry() {
-    if (this.expireTimestamps.length === 0) return;
+    if (this.expireTimestamps.length === 0) {
+      return;
+    }
     const nextTimestamp = this.expireTimestamps.peekStart();
     const timeDelta = nextTimestamp.timestamp - Date.now();
-    this.expireTimer = setTimeout(
-      () => this.expire(),
-      Math.max(timeDelta, 100)
-    );
+    this.expireTimer = setTimeout(() => this.expire(), Math.max(timeDelta, 100));
   }
   /**
    * Causes the cache for an object to be invalidated
+   *
    * @param id The id of the object to invalidate
    */
   invalidateObject(id) {
@@ -115,7 +116,7 @@ class ObjectCache {
   }
   /**
    * Updates an object in the cache
-   * @param id The id of the object to update
+   *
    * @param obj The updated object
    */
   updateObject(obj) {

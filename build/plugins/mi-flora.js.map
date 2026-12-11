@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["../../src/plugins/mi-flora.ts"],
-  "sourcesContent": ["/*!\n * Alias for Xiaomi plugin\n */\n\n/* eslint-disable @typescript-eslint/no-require-imports */\n\nimport { alias, type Plugin } from \"./plugin\";\nconst plugin: Plugin = alias(\"mi-flora\", require(\"./xiaomi\") as Plugin);\nexport = plugin;\n"],
-  "mappings": ";AAMA,oBAAmC;AANnC;AAAA;AAAA;AAOA,MAAM,aAAiB,qBAAM,YAAY,QAAQ,UAAU,CAAW;AACtE,iBAAS;",
-  "names": []
+  "sourcesContent": ["/*!\n * Alias for Xiaomi plugin\n */\n\nimport { alias, type Plugin } from './plugin';\nimport xiaomi from './xiaomi';\n\nconst plugin: Plugin = alias('mi-flora', xiaomi);\nexport = plugin;\n"],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;AAIA,oBAAmC;AACnC,oBAAmB;AALnB;AAAA;AAAA;AAOA,MAAM,aAAiB,qBAAM,YAAY,cAAAA,OAAM;AAC/C,iBAAS;",
+  "names": ["xiaomi"]
 }

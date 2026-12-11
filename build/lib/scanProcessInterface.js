@@ -42,9 +42,8 @@ function getMessageReviver(callback) {
         return ret;
       }
       return reviveObject(value);
-    } else {
-      return value;
     }
+    return value;
   };
   const reviveObject = (input) => {
     const ret = {};

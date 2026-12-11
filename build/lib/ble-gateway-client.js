@@ -197,10 +197,7 @@ class BleGatewayClient {
       this.pending.clear();
     }
     if (this.gatewayAlive) {
-      await this.send(
-        "unsubscribe",
-        subscriptionId ? { subscriptionId } : {}
-      );
+      await this.send("unsubscribe", subscriptionId ? { subscriptionId } : {});
     }
   }
   /**
@@ -225,12 +222,7 @@ class BleGatewayClient {
       // discovery + link + service discovery (10 s on the gateway) + margin
       discoverTimeoutMs + connectTimeoutMs + 15e3
     );
-    const conn = new BleGattConnection(
-      this,
-      r.connectionId,
-      r.address,
-      r.characteristics || []
-    );
+    const conn = new BleGattConnection(this, r.connectionId, r.address, r.characteristics || []);
     this.gattConnections.set(conn.id, conn);
     return conn;
   }
@@ -245,9 +237,7 @@ class BleGatewayClient {
         if (!settled) {
           settled = true;
           reject(
-            new BleGatewayTimeoutError(
-              `${this.gateway} did not answer ${command} within ${timeoutMs} ms`
-            )
+            new BleGatewayTimeoutError(`${this.gateway} did not answer ${command} within ${timeoutMs} ms`)
           );
         }
       }, timeoutMs);
@@ -265,11 +255,7 @@ class BleGatewayClient {
           if (res instanceof Error) {
             reject(res);
           } else if (r && typeof r === "object" && r.error) {
-            reject(
-              new Error(
-                typeof r.error === "string" ? r.error : JSON.stringify(r.error)
-              )
-            );
+            reject(new Error(typeof r.error === "string" ? r.error : JSON.stringify(r.error)));
           } else {
             resolve(res);
           }
@@ -299,11 +285,7 @@ class BleGatewayClient {
       }
       case "gattNotify": {
         const m = obj.message;
-        (_a = this.gattConnections.get(m == null ? void 0 : m.connectionId)) == null ? void 0 : _a.dispatchNotify(
-          m.characteristic,
-          m.service || "",
-          Buffer.from(m.data || "", "hex")
-        );
+        (_a = this.gattConnections.get(m == null ? void 0 : m.connectionId)) == null ? void 0 : _a.dispatchNotify(m.characteristic, m.service || "", Buffer.from(m.data || "", "hex"));
         return true;
       }
       case "gattDisconnected": {
@@ -336,16 +318,12 @@ class BleGatewayClient {
     this.gatewayAlive = alive;
     if (alive) {
       if (this.entries.size) {
-        this.adapter.log.info(
-          `${this.gateway} started \u2014 re-subscribing`
-        );
+        this.adapter.log.info(`${this.gateway} started \u2014 re-subscribing`);
         this.clearFlushTimer();
         this.queueSubscribe(this.entries.keys(), RESUBSCRIBE_DELAY_MS);
       }
     } else {
-      this.adapter.log.warn(
-        `${this.gateway} stopped \u2014 waiting for it to come back`
-      );
+      this.adapter.log.warn(`${this.gateway} stopped \u2014 waiting for it to come back`);
       this.clearFlushTimer();
       this.pending.clear();
       this.setConnected(false);
@@ -382,14 +360,10 @@ class BleGatewayClient {
     this.watching || (this.watching = (async () => {
       try {
         await this.adapter.subscribeForeignStatesAsync(this.aliveId);
-        const st = await this.adapter.getForeignStateAsync(
-          this.aliveId
-        );
+        const st = await this.adapter.getForeignStateAsync(this.aliveId);
         this.gatewayAlive = !!(st == null ? void 0 : st.val);
       } catch (e) {
-        this.adapter.log.debug(
-          `${this.gateway} watch failed: ${e.message}`
-        );
+        this.adapter.log.debug(`${this.gateway} watch failed: ${e.message}`);
         this.gatewayAlive = true;
       }
       this.aliveKnown = true;
@@ -460,14 +434,10 @@ class BleGatewayClient {
       return;
     }
     if (error instanceof BleGatewayTimeoutError) {
-      this.adapter.log.warn(
-        `${this.gateway} did not answer subscribe '${subscriptionId}' \u2014 retrying`
-      );
+      this.adapter.log.warn(`${this.gateway} did not answer subscribe '${subscriptionId}' \u2014 retrying`);
       this.queueSubscribe([subscriptionId], RETRY_DELAY_MS);
     } else {
-      this.adapter.log.warn(
-        `${this.gateway} subscribe '${subscriptionId}' failed: ${error.message}`
-      );
+      this.adapter.log.warn(`${this.gateway} subscribe '${subscriptionId}' failed: ${error.message}`);
     }
   }
   // Fire a command and wait for the answer, but never hang (gateway may be down).
@@ -475,9 +445,7 @@ class BleGatewayClient {
     try {
       await this.request(command, message, 5e3);
     } catch (e) {
-      this.adapter.log.debug(
-        `${this.gateway} ${command}: ${e.message}`
-      );
+      this.adapter.log.debug(`${this.gateway} ${command}: ${e.message}`);
     }
   }
   decode(raw) {

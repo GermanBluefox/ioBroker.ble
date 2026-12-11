@@ -37,14 +37,14 @@ let services = [];
 let allowNewDevices = false;
 let resetAllowNewDevicesTimeout;
 function autoResetAllowNewDevices() {
-  if (resetAllowNewDevicesTimeout) clearTimeout(resetAllowNewDevicesTimeout);
+  if (resetAllowNewDevicesTimeout) {
+    clearTimeout(resetAllowNewDevicesTimeout);
+  }
   resetAllowNewDevicesTimeout = setTimeout(() => {
     allowNewDevices = false;
-    import_global.Global.adapter.setState("options.allowNewDevices", false, true);
+    void import_global.Global.adapter.setState("options.allowNewDevices", false, true);
     resetAllowNewDevicesTimeout = void 0;
-    import_global.Global.adapter.log.info(
-      "No longer accepting new devices (automatic timeout)"
-    );
+    import_global.Global.adapter.log.info("No longer accepting new devices (automatic timeout)");
   }, 5e3 * 60);
 }
 const ignoredNewDeviceIDs = /* @__PURE__ */ new Set();
@@ -61,31 +61,24 @@ const adapter = utils.adapter({
     import_global.Global.adapter = adapter;
     import_global.Global.objectCache = new import_object_cache.ObjectCache(6e4);
     await import_global.Global.ensureInstanceObjects();
-    import_global.Global.adapter.log.info(
-      `loaded plugins: ${import_plugins.default.map((p) => p.name).join(", ")}`
-    );
+    import_global.Global.adapter.log.info(`loaded plugins: ${import_plugins.default.map((p) => p.name).join(", ")}`);
     const enabledPluginNames = (adapter.config.plugins || "").split(",").map((p) => p.trim().toLowerCase()).concat("_default");
-    enabledPlugins = import_plugins.default.filter(
-      (p) => enabledPluginNames.indexOf(p.name.toLowerCase()) > -1
-    );
-    import_global.Global.adapter.log.info(
-      `enabled plugins: ${enabledPlugins.map((p) => p.name).join(", ")}`
-    );
+    enabledPlugins = import_plugins.default.filter((p) => enabledPluginNames.indexOf(p.name.toLowerCase()) > -1);
+    import_global.Global.adapter.log.info(`enabled plugins: ${enabledPlugins.map((p) => p.name).join(", ")}`);
     if (adapter.config.services === "*") {
       services = [];
       import_global.Global.adapter.log.info(`monitoring all services`);
     } else {
       services = adapter.config.services.split(",").concat(...enabledPlugins.map((p) => p.advertisedServices)).reduce((acc, s) => acc.concat(s), []).map((s) => fixServiceName(s)).filter((s) => s !== "").reduce((acc, s) => {
-        if (acc.indexOf(s) === -1) acc.push(s);
+        if (acc.indexOf(s) === -1) {
+          acc.push(s);
+        }
         return acc;
       }, []);
       import_global.Global.adapter.log.info(`monitored services: ${services.join(", ")}`);
     }
     if (adapter.config.rssiThrottle != null) {
-      rssiUpdateInterval = Math.max(
-        0,
-        Math.min(1e4, adapter.config.rssiThrottle)
-      );
+      rssiUpdateInterval = Math.max(0, Math.min(1e4, adapter.config.rssiThrottle));
     }
     adapter.subscribeStates("*");
     adapter.subscribeObjects("*");
@@ -119,7 +112,7 @@ const adapter = utils.adapter({
   },
   // is called if a subscribed object changes
   objectChange: (id, obj) => {
-    if (!!obj) {
+    if (obj) {
       import_global.Global.objectCache.updateObject(obj);
     } else {
       import_global.Global.objectCache.invalidateObject(id);
@@ -131,10 +124,8 @@ const adapter = utils.adapter({
     if (/options\.allowNewDevices$/.test(id) && state != void 0 && !state.ack) {
       if (typeof state.val === "boolean" && state.val !== allowNewDevices) {
         allowNewDevices = state.val;
-        import_global.Global.adapter.setState(id, state.val, true);
-        import_global.Global.adapter.log.info(
-          allowNewDevices ? "Now accepting new devices" : "No longer accepting new devices"
-        );
+        void import_global.Global.adapter.setState(id, state.val, true);
+        import_global.Global.adapter.log.info(allowNewDevices ? "Now accepting new devices" : "No longer accepting new devices");
         if (allowNewDevices) {
           ignoredNewDeviceIDs.clear();
           autoResetAllowNewDevices();
@@ -142,18 +133,21 @@ const adapter = utils.adapter({
       }
     }
   },
-  message: async (obj) => {
-    if (gatewayClient == null ? void 0 : gatewayClient.handleMessage(obj)) return;
+  message: (obj) => {
+    if (gatewayClient == null ? void 0 : gatewayClient.handleMessage(obj)) {
+      return;
+    }
     function respond(response) {
-      if (obj.callback)
+      if (obj.callback) {
         adapter.sendTo(obj.from, obj.command, response, obj.callback);
+      }
     }
     const predefinedResponses = {
       ACK: { error: null },
       OK: { error: null, result: "ok" },
       ERROR_UNKNOWN_COMMAND: { error: "Unknown command!" },
       MISSING_PARAMETER: (paramName) => {
-        return { error: 'missing parameter "' + paramName + '"!' };
+        return { error: `missing parameter "${paramName}"!` };
       },
       COMMAND_RUNNING: { error: "command running" }
     };
@@ -166,11 +160,13 @@ const adapter = utils.adapter({
               return;
             }
             const ports = [];
-            const regex = /^hci(\d+)\:.+Bus\:\s(\w+)$/gm;
+            const regex = /^hci(\d+):.+Bus:\s(\w+)$/gm;
             let result;
             while (true) {
               result = regex.exec(stdout);
-              if (!(result && result.length)) break;
+              if (!(result && result.length)) {
+                break;
+              }
               const port = { index: +result[1], bus: result[2] };
               ports.push(port);
             }
@@ -208,10 +204,10 @@ function connectToBLEServer() {
   let receiveBuffer = "";
   socket.on("close", () => {
     adapter.log.info("Disconnected from BLE server");
-    adapter.setState("info.connection", false, true);
+    void adapter.setState("info.connection", false, true);
   }).on("connect", () => {
     adapter.log.info("Connected to BLE server");
-    adapter.setState("info.connection", true, true);
+    void adapter.setState("info.connection", true, true);
   }).on("data", (data) => {
     receiveBuffer += data.toString();
     let newlineIndex;
@@ -223,7 +219,7 @@ function connectToBLEServer() {
         reviver(msg);
       } catch (e) {
         console.error(e);
-        console.error("data was: " + line);
+        console.error(`data was: ${line}`);
       }
     }
   });
@@ -237,20 +233,14 @@ function connectToBLEServer() {
 function startGatewaySubscription(gateway) {
   adapter.log.info(`receiving BLE advertisements through ${gateway}...`);
   gatewayClient = new import_ble_gateway_client.BleGatewayClient(adapter, gateway, (connected) => {
-    adapter.setState("info.connection", connected, true);
-    adapter.setState(
-      "info.driverState",
-      connected ? "poweredOn" : "poweredOff",
-      true
-    );
+    void adapter.setState("info.connection", connected, true);
+    void adapter.setState("info.driverState", connected ? "poweredOn" : "poweredOff", true);
   });
   gatewayClient.subscribe(
     "ble",
     services.length > 0 ? { serviceUuids: services } : {},
     (packet) => void onDiscover(packetToPeripheral(packet))
-  ).catch(
-    (e) => adapter.log.warn(`subscribing at ${gateway} failed: ${e.message}`)
-  );
+  ).catch((e) => adapter.log.warn(`subscribing at ${gateway} failed: ${e.message}`));
 }
 function packetToPeripheral(packet) {
   var _a, _b, _c;
@@ -278,16 +268,16 @@ function handleMessage(message) {
   var _a;
   switch (message.type) {
     case "connected":
-      adapter.setState("info.connection", true, true);
+      void adapter.setState("info.connection", true, true);
       break;
     case "disconnected":
-      adapter.setState("info.connection", false, true);
+      void adapter.setState("info.connection", false, true);
       break;
     case "discover":
-      onDiscover(message.peripheral);
+      void onDiscover(message.peripheral);
       break;
     case "driverState":
-      adapter.setState("info.driverState", message.driverState, true);
+      void adapter.setState("info.driverState", message.driverState, true);
       if (message.driverState === "poweredOn" && scanProcess && process.platform === "linux") {
         void (0, import_usedResources.registerUsedResource)(adapter, "bluetooth", {
           hci: `hci${adapter.config.hciDevice || 0}`
@@ -305,7 +295,9 @@ function handleMessage(message) {
   }
 }
 function fixServiceName(name) {
-  if (name == null) return "";
+  if (name == null) {
+    return "";
+  }
   name = name.trim();
   for (const char of ["\r", "\n", "	", " "]) {
     name = name.replace(char, "");
@@ -314,34 +306,22 @@ function fixServiceName(name) {
   return name.toLowerCase();
 }
 async function onDiscover(peripheral) {
-  if (peripheral == null) return;
+  if (peripheral == null) {
+    return;
+  }
   let serviceDataIsNotEmpty = false;
   let manufacturerDataIsNotEmpty = false;
   import_global.Global.adapter.log.debug(`discovered peripheral ${peripheral.address}`);
-  import_global.Global.adapter.log.debug(
-    `  has advertisement: ${peripheral.advertisement != null}`
-  );
+  import_global.Global.adapter.log.debug(`  has advertisement: ${peripheral.advertisement != null}`);
   if (peripheral.advertisement != null) {
-    import_global.Global.adapter.log.debug(
-      `  has serviceData: ${peripheral.advertisement.serviceData != null}`
-    );
+    import_global.Global.adapter.log.debug(`  has serviceData: ${peripheral.advertisement.serviceData != null}`);
     if (peripheral.advertisement.serviceData != null) {
-      import_global.Global.adapter.log.debug(
-        `  serviceData = ${JSON.stringify(
-          peripheral.advertisement.serviceData
-        )}`
-      );
+      import_global.Global.adapter.log.debug(`  serviceData = ${JSON.stringify(peripheral.advertisement.serviceData)}`);
       serviceDataIsNotEmpty = peripheral.advertisement.serviceData.length > 0;
     }
-    import_global.Global.adapter.log.debug(
-      `  has manufacturerData: ${peripheral.advertisement.manufacturerData != null}`
-    );
+    import_global.Global.adapter.log.debug(`  has manufacturerData: ${peripheral.advertisement.manufacturerData != null}`);
     if (peripheral.advertisement.manufacturerData != null) {
-      import_global.Global.adapter.log.debug(
-        `  manufacturerData = ${peripheral.advertisement.manufacturerData.toString(
-          "hex"
-        )}`
-      );
+      import_global.Global.adapter.log.debug(`  manufacturerData = ${peripheral.advertisement.manufacturerData.toString("hex")}`);
       manufacturerDataIsNotEmpty = peripheral.advertisement.manufacturerData.length > 0;
     }
   } else {
@@ -360,16 +340,14 @@ async function onDiscover(peripheral) {
     }
   }
   if (!plugin) {
-    import_global.Global.adapter.log.warn(
-      `no handling plugin found for peripheral ${peripheral.id}`
-    );
+    import_global.Global.adapter.log.warn(`no handling plugin found for peripheral ${peripheral.id}`);
     return;
   }
   if (!allowNewDevices) {
-    if (ignoredNewDeviceIDs.has(deviceId)) return;
-    if (!await import_global.Global.objectCache.objectExists(
-      `${import_global.Global.adapter.namespace}.${deviceId}.rssi`
-    )) {
+    if (ignoredNewDeviceIDs.has(deviceId)) {
+      return;
+    }
+    if (!await import_global.Global.objectCache.objectExists(`${import_global.Global.adapter.namespace}.${deviceId}.rssi`)) {
       ignoredNewDeviceIDs.add(deviceId);
       return;
     }
@@ -395,36 +373,24 @@ async function onDiscover(peripheral) {
   const context = plugin.createContext(peripheral);
   const objects = plugin.defineObjects(context);
   const values = plugin.getValues(context);
-  if (objects == null) return;
+  if (objects == null) {
+    return;
+  }
   await (0, import_iobroker_objects.extendDevice)(deviceId, peripheral, objects.device);
   if (objects.channels != null && objects.channels.length > 0) {
-    await Promise.all(
-      objects.channels.map(
-        (c) => (0, import_iobroker_objects.extendChannel)(deviceId + "." + c.id, c)
-      )
-    );
+    await Promise.all(objects.channels.map((c) => (0, import_iobroker_objects.extendChannel)(`${deviceId}.${c.id}`, c)));
   }
-  await Promise.all(
-    objects.states.map((s) => (0, import_iobroker_objects.extendState)(deviceId + "." + s.id, s))
-  );
+  await Promise.all(objects.states.map((s) => (0, import_iobroker_objects.extendState)(`${deviceId}.${s.id}`, s)));
   if (values != null) {
-    import_global.Global.adapter.log.debug(
-      `${deviceId} > got values: ${JSON.stringify(values)}`
-    );
+    import_global.Global.adapter.log.debug(`${deviceId} > got values: ${JSON.stringify(values)}`);
     for (let [stateId, value] of Object.entries(values)) {
-      stateId = stateId.replace(/[\(\)]+/g, "").replace(" ", "_");
+      stateId = stateId.replace(/[()]+/g, "").replace(" ", "_");
       const iobStateId = `${adapter.namespace}.${deviceId}.${stateId}`;
       if (await import_global.Global.objectCache.getObject(iobStateId) != null) {
         import_global.Global.adapter.log.debug(`setting state ${iobStateId}`);
-        await adapter.setStateChangedAsync(
-          iobStateId,
-          value != null ? value : null,
-          true
-        );
+        await adapter.setStateChangedAsync(iobStateId, value != null ? value : null, true);
       } else {
-        import_global.Global.adapter.log.warn(
-          `skipping state ${iobStateId} because the object does not exist`
-        );
+        import_global.Global.adapter.log.warn(`skipping state ${iobStateId} because the object does not exist`);
       }
     }
   } else {

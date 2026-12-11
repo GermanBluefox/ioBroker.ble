@@ -9,15 +9,13 @@ function parseAdvertisementEvent(data) {
   let advertisement;
   try {
     advertisement = new import_xiaomi_protocol.XiaomiAdvertisement(data);
-  } catch (e) {
+  } catch {
     import_global.Global.adapter.log.debug(`xiaomi >> failed to parse data`);
     return;
   }
   if (!advertisement.hasEvent || advertisement.isBindingFrame) {
     import_global.Global.adapter.log.debug(`xiaomi >> The device is not fully initialized.`);
-    import_global.Global.adapter.log.debug(
-      `xiaomi >> Use its app to complete the initialization.`
-    );
+    import_global.Global.adapter.log.debug(`xiaomi >> Use its app to complete the initialization.`);
     return;
   }
   return advertisement.event;
@@ -29,8 +27,9 @@ const plugin = {
   description: "Xiaomi devices",
   advertisedServices: ["fe95"],
   isHandling: (p) => {
-    if (!p.advertisement || !p.advertisement.serviceData || !p.advertisement.serviceData.some((entry) => entry.uuid === "fe95"))
+    if (!p.advertisement || !p.advertisement.serviceData || !p.advertisement.serviceData.some((entry) => entry.uuid === "fe95")) {
       return false;
+    }
     const mac = p.address.toLowerCase();
     const cached = testedPeripherals.get(mac);
     if (cached && cached.timestamp >= Date.now() - testValidity) {
@@ -50,14 +49,20 @@ const plugin = {
   },
   createContext: (peripheral) => {
     const data = (0, import_plugin.getServiceData)(peripheral, "fe95");
-    if (data == void 0) return;
+    if (data == void 0) {
+      return;
+    }
     import_global.Global.adapter.log.debug(`xiaomi >> got data: ${data.toString("hex")}`);
     const event = parseAdvertisementEvent(data);
-    if (event == void 0) return;
+    if (event == void 0) {
+      return;
+    }
     return { event };
   },
   defineObjects: (context) => {
-    if (context == void 0 || context.event == void 0) return;
+    if (context == void 0 || context.event == void 0) {
+      return;
+    }
     const deviceObject = {
       // no special definitions neccessary
       common: void 0,
@@ -168,10 +173,10 @@ const plugin = {
           read: true,
           write: false,
           states: {
-            "0": "Idle",
-            "1": "Heating",
-            "2": "Cooling",
-            "3": "Keeping warm"
+            0: "Idle",
+            1: "Heating",
+            2: "Cooling",
+            3: "Keeping warm"
           }
         },
         native: void 0
@@ -180,7 +185,7 @@ const plugin = {
     for (const key of Object.keys(event)) {
       if (key.startsWith("unknown ")) {
         stateObjects.push({
-          id: key.replace(/[\(\)]+/g, "").replace(" ", "_"),
+          id: key.replace(/[()]+/g, "").replace(" ", "_"),
           common: {
             role: "value",
             name: key,
@@ -195,7 +200,9 @@ const plugin = {
     return ret;
   },
   getValues: (context) => {
-    if (context == null || context.event == null) return;
+    if (context == null || context.event == null) {
+      return;
+    }
     for (const [prop, value] of Object.entries(context.event)) {
       import_global.Global.adapter.log.debug(`xiaomi >> got ${prop} update => ${value}`);
     }

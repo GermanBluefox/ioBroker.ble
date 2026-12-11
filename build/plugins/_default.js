@@ -3,9 +3,8 @@ var import_global = require("../lib/global");
 function parseData(raw) {
   if (raw.length === 1) {
     return raw[0];
-  } else {
-    return raw.toString("hex");
   }
+  return raw.toString("hex");
 }
 const plugin = {
   name: "_default",
@@ -40,7 +39,7 @@ const plugin = {
           id: stateId,
           common: {
             role: "value",
-            name: "Advertised service " + uuid,
+            name: `Advertised service ${uuid}`,
             // TODO: create readable names
             desc: "",
             type: "mixed",
@@ -78,17 +77,13 @@ const plugin = {
         const uuid = entry.uuid;
         const stateId = `services.${uuid}`;
         ret[stateId] = parseData(entry.data);
-        import_global.Global.adapter.log.debug(
-          `_default: ${peripheral.address} > got data ${ret[stateId]} for ${uuid}`
-        );
+        import_global.Global.adapter.log.debug(`_default: ${peripheral.address} > got data ${ret[stateId]} for ${uuid}`);
       }
     }
     if (peripheral.advertisement && peripheral.advertisement.manufacturerData && peripheral.advertisement.manufacturerData.length > 0) {
       const stateId = `services.manufacturerData`;
       ret[stateId] = parseData(peripheral.advertisement.manufacturerData);
-      import_global.Global.adapter.log.debug(
-        `_default: ${peripheral.address} > got manufacturer data ${ret[stateId]}`
-      );
+      import_global.Global.adapter.log.debug(`_default: ${peripheral.address} > got manufacturer data ${ret[stateId]}`);
     }
     return ret;
   }
