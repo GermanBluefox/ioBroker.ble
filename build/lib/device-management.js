@@ -80,9 +80,11 @@ class BleDeviceManagement extends import_dm_utils.DeviceManagement {
           title: (0, import_i18n.t)("Scan for devices"),
           description: (0, import_i18n.t)("Scan for devices"),
           inputBefore: {
-            label: (0, import_i18n.t)("Scan duration (s)"),
+            label: (0, import_i18n.t)("Scan duration (s)", DEFAULT_SCAN_SECONDS),
             type: "number",
+            // Admin does not fill in the default of instance actions yet: an empty field means the default
             defaultValue: DEFAULT_SCAN_SECONDS,
+            allowEmptyValue: true,
             min: 3,
             max: 120,
             step: 1
@@ -240,20 +242,30 @@ class BleDeviceManagement extends import_dm_utils.DeviceManagement {
     }
     const durationMs = Math.max(3, Math.min(120, Number(seconds) || DEFAULT_SCAN_SECONDS)) * 1e3;
     const progress = await context.openProgress((0, import_i18n.t)("Scanning"), { value: 0, label: (0, import_i18n.t)("Devices found: %s", 0) });
+    let pendingUpdate;
+    const closeProgress = async () => {
+      await pendingUpdate;
+      await progress.close();
+    };
     let found;
     try {
       found = await this.api.scanNearby(durationMs, (elapsedMs, count) => {
-        void progress.update({
+        if (pendingUpdate) {
+          return;
+        }
+        pendingUpdate = progress.update({
           value: Math.min(100, Math.round(elapsedMs / durationMs * 100)),
           label: (0, import_i18n.t)("Devices found: %s", count)
-        }).catch(() => void 0);
+        }).catch(() => void 0).finally(() => {
+          pendingUpdate = void 0;
+        });
       });
     } catch (e) {
-      await progress.close();
+      await closeProgress();
       await context.showMessage(e.message);
       return { refresh: false };
     }
-    await progress.close();
+    await closeProgress();
     const known = new Set([...(await this.readDevices()).keys()].map((id) => id.toLowerCase()));
     const fresh = found.filter((d) => !known.has(d.address.toLowerCase()));
     if (!fresh.length) {

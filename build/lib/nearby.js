@@ -50,7 +50,8 @@ const MANUFACTURER_NAMES = {
   737: "Victron Energy",
   911: "Xiaomi",
   1177: "Ruuvi Innovations",
-  2409: "Woan Technology (SwitchBot)"
+  2409: "Woan Technology (SwitchBot)",
+  2985: "Allterco Robotics (Shelly)"
 };
 function serviceUuidsOf(peripheral) {
   var _a, _b, _c, _d;

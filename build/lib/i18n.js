@@ -37,17 +37,17 @@ const WORDS = {
     "zh-cn": "\u641C\u7D22\u8BBE\u5907"
   },
   "Scan duration (s)": {
-    en: "Scan duration (s)",
-    de: "Suchdauer (s)",
-    ru: "\u0414\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u043F\u043E\u0438\u0441\u043A\u0430 (\u0441)",
-    pt: "Dura\xE7\xE3o da procura (s)",
-    nl: "Zoekduur (s)",
-    fr: "Dur\xE9e de la recherche (s)",
-    it: "Durata della ricerca (s)",
-    es: "Duraci\xF3n de la b\xFAsqueda (s)",
-    pl: "Czas wyszukiwania (s)",
-    uk: "\u0422\u0440\u0438\u0432\u0430\u043B\u0456\u0441\u0442\u044C \u043F\u043E\u0448\u0443\u043A\u0443 (\u0441)",
-    "zh-cn": "\u641C\u7D22\u65F6\u957F\uFF08\u79D2\uFF09"
+    en: "Scan duration in seconds (empty: %s)",
+    de: "Suchdauer in Sekunden (leer: %s)",
+    ru: "\u0414\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u043F\u043E\u0438\u0441\u043A\u0430 \u0432 \u0441\u0435\u043A\u0443\u043D\u0434\u0430\u0445 (\u043F\u0443\u0441\u0442\u043E: %s)",
+    pt: "Dura\xE7\xE3o da procura em segundos (vazio: %s)",
+    nl: "Zoekduur in seconden (leeg: %s)",
+    fr: "Dur\xE9e de la recherche en secondes (vide : %s)",
+    it: "Durata della ricerca in secondi (vuoto: %s)",
+    es: "Duraci\xF3n de la b\xFAsqueda en segundos (vac\xEDo: %s)",
+    pl: "Czas wyszukiwania w sekundach (puste: %s)",
+    uk: "\u0422\u0440\u0438\u0432\u0430\u043B\u0456\u0441\u0442\u044C \u043F\u043E\u0448\u0443\u043A\u0443 \u0432 \u0441\u0435\u043A\u0443\u043D\u0434\u0430\u0445 (\u043F\u043E\u0440\u043E\u0436\u043D\u044C\u043E: %s)",
+    "zh-cn": "\u641C\u7D22\u65F6\u957F\uFF08\u79D2\uFF0C\u7559\u7A7A\uFF1A%s\uFF09"
   },
   Scanning: {
     en: "Scanning for BLE devices\u2026",

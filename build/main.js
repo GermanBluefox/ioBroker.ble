@@ -511,7 +511,9 @@ async function scanNearby(durationMs, onProgress) {
   }
   const found = [...collector.values()].filter((d) => d.hasData || adapter.config.allowEmptyDevices);
   adapter.log.info(`Scan finished: ${collector.size} device(s) in range, ${found.length} with data`);
-  return found.sort((a, b) => Number(!!b.plugin) - Number(!!a.plugin) || b.rssi - a.rssi);
+  return found.sort(
+    (a, b) => Number(!!b.plugin) - Number(!!a.plugin) || Number(!!b.name) - Number(!!a.name) || b.rssi - a.rssi
+  );
 }
 async function addDevices(devices) {
   var _a, _b, _c;

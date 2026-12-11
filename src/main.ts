@@ -658,7 +658,10 @@ async function scanNearby(
     const found = [...collector.values()].filter(d => d.hasData || adapter.config.allowEmptyDevices);
     adapter.log.info(`Scan finished: ${collector.size} device(s) in range, ${found.length} with data`);
     // The ones a plugin understands first, then by signal strength
-    return found.sort((a, b) => Number(!!b.plugin) - Number(!!a.plugin) || b.rssi - a.rssi);
+    // Devices a plugin understands first, then the named ones: unnamed ones are mostly phones and computers
+    return found.sort(
+        (a, b) => Number(!!b.plugin) - Number(!!a.plugin) || Number(!!b.name) - Number(!!a.name) || b.rssi - a.rssi,
+    );
 }
 
 /**

@@ -111,9 +111,11 @@ export class BleDeviceManagement extends DeviceManagement<AdapterInstance> {
                     title: t('Scan for devices'),
                     description: t('Scan for devices'),
                     inputBefore: {
-                        label: t('Scan duration (s)'),
+                        label: t('Scan duration (s)', DEFAULT_SCAN_SECONDS),
                         type: 'number',
+                        // Admin does not fill in the default of instance actions yet: an empty field means the default
                         defaultValue: DEFAULT_SCAN_SECONDS,
+                        allowEmptyValue: true,
                         min: 3,
                         max: 120,
                         step: 1,
@@ -286,22 +288,35 @@ export class BleDeviceManagement extends DeviceManagement<AdapterInstance> {
         }
         const durationMs = Math.max(3, Math.min(120, Number(seconds) || DEFAULT_SCAN_SECONDS)) * 1000;
         const progress = await context.openProgress(t('Scanning'), { value: 0, label: t('Devices found: %s', 0) });
+        // dm-utils answers one GUI request at a time: an update sent before the last one was answered
+        // arrives late and opens the progress dialog again over the following form
+        let pendingUpdate: Promise<void> | undefined;
+        const closeProgress = async (): Promise<void> => {
+            await pendingUpdate;
+            await progress.close();
+        };
         let found: NearbyDevice[];
         try {
             found = await this.api.scanNearby(durationMs, (elapsedMs, count) => {
-                void progress
+                if (pendingUpdate) {
+                    return;
+                }
+                pendingUpdate = progress
                     .update({
                         value: Math.min(100, Math.round((elapsedMs / durationMs) * 100)),
                         label: t('Devices found: %s', count),
                     })
-                    .catch(() => undefined);
+                    .catch(() => undefined)
+                    .finally(() => {
+                        pendingUpdate = undefined;
+                    });
             });
         } catch (e) {
-            await progress.close();
+            await closeProgress();
             await context.showMessage((e as Error).message);
             return { refresh: false };
         }
-        await progress.close();
+        await closeProgress();
 
         const known = new Set([...(await this.readDevices()).keys()].map(id => id.toLowerCase()));
         const fresh = found.filter(d => !known.has(d.address.toLowerCase()));

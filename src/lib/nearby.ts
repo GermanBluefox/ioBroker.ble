@@ -48,6 +48,7 @@ const MANUFACTURER_NAMES: Record<number, string> = {
     0x038f: 'Xiaomi',
     0x0499: 'Ruuvi Innovations',
     0x0969: 'Woan Technology (SwitchBot)',
+    0x0ba9: 'Allterco Robotics (Shelly)',
 };
 
 /**
