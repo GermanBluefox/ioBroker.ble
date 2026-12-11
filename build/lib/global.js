@@ -51,29 +51,24 @@ class Global {
   }
   /**
    * Kurzschreibweise für die Ermittlung mehrerer Objekte
-   * @param id
+   *
+   * @param pattern Pattern of the object IDs
+   * @param type Type of the objects
+   * @param role Optional role the objects must have
    */
   static async $$(pattern, type, role) {
-    const objects = await Global._adapter.getForeignObjectsAsync(
-      pattern,
-      type
-    );
+    const objects = await Global._adapter.getForeignObjectsAsync(pattern, type);
     if (role) {
       return (0, import_objects.filter)(objects, (o) => o.common.role === role);
-    } else {
-      return objects;
     }
+    return objects;
   }
   // Workaround für unvollständige Adapter-Upgrades
   static async ensureInstanceObjects() {
-    const ioPack = JSON.parse(
-      fs.readFileSync(
-        path.join(__dirname, "../../io-package.json"),
-        "utf8"
-      )
-    );
-    if (ioPack.instanceObjects == null || ioPack.instanceObjects.length === 0)
+    const ioPack = JSON.parse(fs.readFileSync(path.join(__dirname, "../../io-package.json"), "utf8"));
+    if (ioPack.instanceObjects == null || ioPack.instanceObjects.length === 0) {
       return;
+    }
     const setObjects = ioPack.instanceObjects.map(
       (obj) => Global._adapter.setObjectNotExistsAsync(obj._id, obj)
     );

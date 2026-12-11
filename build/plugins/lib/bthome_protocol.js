@@ -312,7 +312,9 @@ const multilevelSensorsArray = [
     unit: "L"
   }
 ];
-const multilevelSensorDefinitions = new Map(multilevelSensorsArray.map((def) => [def.id, def]));
+const multilevelSensorDefinitions = new Map(
+  multilevelSensorsArray.map((def) => [def.id, def])
+);
 const binarySensorsArray = [
   { id: 21, label: "battery", states: { false: "Normal", true: "Low" } },
   {
@@ -393,9 +395,7 @@ const binarySensorDefinitions = new Map(
 class BTHomeAdvertisement {
   constructor(data) {
     if (!data || data.length < 1) {
-      throw new Error(
-        "A BTHome v2 advertisement frame must be at least 1 byte long"
-      );
+      throw new Error("A BTHome v2 advertisement frame must be at least 1 byte long");
     }
     const btHomeInfoByte = data[0];
     this.encrypted = !!(btHomeInfoByte & 1);
@@ -404,9 +404,7 @@ class BTHomeAdvertisement {
     if (this.btHomeVersion === 1) {
       throw new Error("BTHome v1 is not yet supported by this plugin");
     } else if (this.encrypted) {
-      throw new Error(
-        "Encrypted BTHome advertisements are not yet supported by this plugin"
-      );
+      throw new Error("Encrypted BTHome advertisements are not yet supported by this plugin");
     }
     data = data.slice(1);
     const multilevelSensors = [];
@@ -497,9 +495,7 @@ class BTHomeAdvertisement {
         });
         data = data.slice(2 + length);
       } else {
-        throw new Error(
-          `Unsupported BTHome object ID ${objectId.toString(16)}`
-        );
+        throw new Error(`Unsupported BTHome object ID ${objectId.toString(16)}`);
       }
     }
     this.multilevelSensors = multilevelSensors;

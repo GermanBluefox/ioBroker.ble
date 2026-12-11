@@ -6,7 +6,7 @@ function parseAdvertisement(data) {
   let advertisement;
   try {
     advertisement = new import_bthome_protocol.BTHomeAdvertisement(data);
-  } catch (e) {
+  } catch {
     import_global.Global.adapter.log.debug(`bthome >> failed to parse data`);
     return;
   }
@@ -18,16 +18,18 @@ const plugin = {
   advertisedServices: ["fcd2"],
   isHandling: (p) => {
     var _a, _b;
-    return (_b = (_a = p.advertisement) == null ? void 0 : _a.serviceData) == null ? void 0 : _b.some(
-      (entry) => entry.uuid === "fcd2"
-    );
+    return (_b = (_a = p.advertisement) == null ? void 0 : _a.serviceData) == null ? void 0 : _b.some((entry) => entry.uuid === "fcd2");
   },
   createContext: (peripheral) => {
     const data = (0, import_plugin.getServiceData)(peripheral, "fcd2");
-    if (data == void 0) return;
+    if (data == void 0) {
+      return;
+    }
     import_global.Global.adapter.log.debug(`bthome >> got data: ${data.toString("hex")}`);
     const advertisement = parseAdvertisement(data);
-    if (!advertisement) return;
+    if (!advertisement) {
+      return;
+    }
     return {
       packetId: advertisement.packetId,
       multilevelSensors: advertisement.multilevelSensors,
@@ -38,7 +40,9 @@ const plugin = {
   },
   defineObjects: (context) => {
     var _a, _b, _c, _d;
-    if (context == void 0) return;
+    if (context == void 0) {
+      return;
+    }
     const deviceObject = {
       // no special definitions neccessary
       common: void 0,
@@ -158,9 +162,9 @@ const plugin = {
             native: void 0
           },
           {
-            id: stateId + "_steps",
+            id: `${stateId}_steps`,
             common: {
-              name: stateName + " steps",
+              name: `${stateName} steps`,
               read: true,
               write: false,
               type: "number",
@@ -175,7 +179,9 @@ const plugin = {
   },
   getValues: (context) => {
     var _a, _b, _c, _d, _e, _f, _g;
-    if (context == void 0) return;
+    if (context == void 0) {
+      return;
+    }
     const duplicates = /* @__PURE__ */ new Map();
     const ret = {};
     for (const ms of context.multilevelSensors) {
@@ -212,7 +218,7 @@ const plugin = {
       const stateId = id + (count > 0 ? `_${count + 1}` : "");
       ret[stateId] = (_e = evt.event) != null ? _e : null;
       if (evt.type === "dimmer") {
-        ret[stateId + "_steps"] = (_g = (_f = evt.event) == null ? void 0 : _f.steps) != null ? _g : null;
+        ret[`${stateId}_steps`] = (_g = (_f = evt.event) == null ? void 0 : _f.steps) != null ? _g : null;
       }
     }
     return ret;

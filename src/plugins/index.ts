@@ -1,8 +1,8 @@
-﻿import _default = require("./_default");
-import bthome = require("./bthome");
-import miFlora = require("./mi-flora");
-import type { Plugin } from "./plugin";
-import ruuviTag = require("./ruuvi-tag");
-import xiaomi = require("./xiaomi");
+import _default from './_default';
+import bthome from './bthome';
+import miFlora from './mi-flora';
+import type { Plugin } from './plugin';
+import ruuviTag from './ruuvi-tag';
+import xiaomi from './xiaomi';
 
 export default [xiaomi, miFlora, ruuviTag, bthome, _default] as Plugin[];

@@ -76,19 +76,30 @@ function parseDataFormat5(data) {
   acceleration.x = acceleration.x !== 32768 ? acceleration.x * 1e-3 : void 0;
   acceleration.y = acceleration.y !== 32768 ? acceleration.y * 1e-3 : void 0;
   acceleration.z = acceleration.z !== 32768 ? acceleration.z * 1e-3 : void 0;
-  if (acceleration.x == void 0 && acceleration.y == void 0 && acceleration.z == void 0)
+  if (acceleration.x == void 0 && acceleration.y == void 0 && acceleration.z == void 0) {
     acceleration = void 0;
+  }
   const power = data.readUInt16BE(13);
   let battery;
   let txPower;
-  if (power >>> 5 !== 2047) battery = (power >>> 5) * 1e-3 + 1.6;
-  if ((power & 31) !== 31) txPower = (power & 31) * 2 - 40;
+  if (power >>> 5 !== 2047) {
+    battery = (power >>> 5) * 1e-3 + 1.6;
+  }
+  if ((power & 31) !== 31) {
+    txPower = (power & 31) * 2 - 40;
+  }
   let movementCounter = data[15];
-  if (movementCounter === 255) movementCounter = void 0;
+  if (movementCounter === 255) {
+    movementCounter = void 0;
+  }
   let sequenceNumber = data.readUInt16BE(16);
-  if (sequenceNumber === 65535) sequenceNumber = void 0;
+  if (sequenceNumber === 65535) {
+    sequenceNumber = void 0;
+  }
   let macAddress = data.slice(18, 24).toString("hex");
-  if (macAddress === "ffffffffffff") macAddress = void 0;
+  if (macAddress === "ffffffffffff") {
+    macAddress = void 0;
+  }
   return (0, import_object_polyfill.stripUndefinedProperties)({
     dataFormat,
     temperature,

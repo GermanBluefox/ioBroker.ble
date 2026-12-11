@@ -33,9 +33,7 @@ async function registerUsedResource(adapter, type, data) {
     return true;
   } catch (err) {
     adapter.log.warn(
-      `Cannot report the used ${type} ${JSON.stringify(
-        data
-      )} to js-controller: ${(_a = err == null ? void 0 : err.message) != null ? _a : err}`
+      `Cannot report the used ${type} ${JSON.stringify(data)} to js-controller: ${(_a = err == null ? void 0 : err.message) != null ? _a : err}`
     );
     return false;
   }

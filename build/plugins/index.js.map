@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["../../src/plugins/index.ts"],
-  "sourcesContent": ["\uFEFFimport _default = require(\"./_default\");\nimport bthome = require(\"./bthome\");\nimport miFlora = require(\"./mi-flora\");\nimport type { Plugin } from \"./plugin\";\nimport ruuviTag = require(\"./ruuvi-tag\");\nimport xiaomi = require(\"./xiaomi\");\n\nexport default [xiaomi, miFlora, ruuviTag, bthome, _default] as Plugin[];\n"],
-  "mappings": ";;;;;;;;;;;;;;;;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAC,MAAO,WAAW,QAAQ;AAC3B,MAAO,SAAS,QAAQ;AACxB,MAAO,UAAU,QAAQ;AAEzB,MAAO,WAAW,QAAQ;AAC1B,MAAO,SAAS,QAAQ;AAExB,IAAO,kBAAQ,CAAC,QAAQ,SAAS,UAAU,QAAQ,QAAQ;",
-  "names": []
+  "sourcesContent": ["import _default from './_default';\nimport bthome from './bthome';\nimport miFlora from './mi-flora';\nimport type { Plugin } from './plugin';\nimport ruuviTag from './ruuvi-tag';\nimport xiaomi from './xiaomi';\n\nexport default [xiaomi, miFlora, ruuviTag, bthome, _default] as Plugin[];\n"],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA,qBAAqB;AACrB,oBAAmB;AACnB,sBAAoB;AAEpB,uBAAqB;AACrB,oBAAmB;AAEnB,IAAO,kBAAQ,CAAC,cAAAA,SAAQ,gBAAAC,SAAS,iBAAAC,SAAU,cAAAC,SAAQ,eAAAC,OAAQ;",
+  "names": ["xiaomi", "miFlora", "ruuviTag", "bthome", "_default"]
 }

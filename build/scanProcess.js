@@ -58,21 +58,27 @@ function sendAsync(message, sendHandle, swallowErrors = true) {
   if (process.send) {
     return new Promise((resolve, reject) => {
       process.send(message, sendHandle, void 0, (err) => {
-        if (err && !swallowErrors) reject(err);
-        else resolve();
+        if (err && !swallowErrors) {
+          reject(err);
+        } else {
+          resolve();
+        }
       });
     });
-  } else {
-    const promises = [...clients].map((client) => {
-      return new Promise((resolve, reject) => {
-        client.write(JSON.stringify(message) + "\n", (err) => {
-          if (err && !swallowErrors) reject(err);
-          else resolve();
-        });
-      });
-    });
-    return Promise.all(promises).then(() => void 0);
   }
+  const promises = [...clients].map((client) => {
+    return new Promise((resolve, reject) => {
+      client.write(`${JSON.stringify(message)}
+`, (err) => {
+        if (err && !swallowErrors) {
+          reject(err);
+        } else {
+          resolve();
+        }
+      });
+    });
+  });
+  return Promise.all(promises).then(() => void 0);
 }
 Error.prototype.toJSON = function() {
   const ret = {
@@ -89,10 +95,10 @@ Error.prototype.toJSON = function() {
   return ret;
 };
 process.on("uncaughtException", (error) => {
-  sendAsync({ type: "error", error });
+  void sendAsync({ type: "error", error });
 });
 process.on("unhandledRejection", (error) => {
-  sendAsync({
+  void sendAsync({
     type: "error",
     error: (
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
@@ -106,7 +112,7 @@ process.on("message", (msg) => {
 function handleMessage(msg) {
   switch (msg.type) {
     case "startScanning":
-      startScanning();
+      void startScanning();
       break;
     case "stopScanning":
       stopScanning();
@@ -127,15 +133,19 @@ function serializePeripheral(peripheral) {
   ]);
 }
 function onDiscover(peripheral) {
-  if (peripheral == void 0) return;
-  sendAsync({
+  if (peripheral == void 0) {
+    return;
+  }
+  void sendAsync({
     type: "discover",
     peripheral: serializePeripheral(peripheral)
   });
 }
 let isScanning = false;
 async function startScanning() {
-  if (isScanning) return;
+  if (isScanning) {
+    return;
+  }
   await sendAsync({ type: "connected" });
   await sendAsync({
     type: "log",
@@ -145,19 +155,23 @@ async function startScanning() {
   await noble.startScanningAsync(argv.services, true);
   isScanning = true;
 }
-async function stopScanning() {
-  if (!isScanning) return;
+function stopScanning() {
+  if (!isScanning) {
+    return;
+  }
   noble.removeAllListeners("discover");
-  sendAsync({
+  void sendAsync({
     type: "log",
     message: `stopping scan`
   });
   noble.stopScanning();
-  sendAsync({ type: "disconnected" });
+  void sendAsync({ type: "disconnected" });
   isScanning = false;
 }
 function maybeStartServer() {
-  if (process.send) return Promise.resolve();
+  if (process.send) {
+    return Promise.resolve();
+  }
   return new Promise((resolve, reject) => {
     server = (0, import_net.createServer)((socket) => {
       console.log("Client connected");
@@ -180,9 +194,7 @@ function maybeStartServer() {
       },
       () => {
         const address = server.address();
-        console.log(
-          `Server listening on tcp://${address.address}:${address.port}`
-        );
+        console.log(`Server listening on tcp://${address.address}:${address.port}`);
         resolve();
       }
     );
@@ -200,23 +212,25 @@ async function loadNoble() {
     process.exit(import_scanProcessInterface.ScanExitCodes.RequireNobleFailed);
   }
 }
-async function main() {
+function main() {
   noble.on("stateChange", (state) => {
     switch (state) {
       case "poweredOn":
-        startScanning();
+        void startScanning();
         break;
       case "poweredOff":
         stopScanning();
         break;
     }
     console.log(`driver state is ${state}`);
-    sendAsync({ type: "driverState", driverState: state });
+    void sendAsync({ type: "driverState", driverState: state });
   });
-  if (noble.state === "poweredOn") startScanning();
-  sendAsync({ type: "driverState", driverState: noble.state });
+  if (noble.state === "poweredOn") {
+    void startScanning();
+  }
+  void sendAsync({ type: "driverState", driverState: noble.state });
 }
-(async () => {
+void (async () => {
   await loadNoble();
   await maybeStartServer();
   if (server) {
