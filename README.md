@@ -1,7 +1,8 @@
-<img src="admin/ble.png" height="48" /> ioBroker.ble
-=================
+<img src="admin/ble.png" height="48" />
 
-![Build Status](https://action-badges.now.sh/AlCalzone/ioBroker.tradfri)
+# ioBroker.ble
+
+[![Test and Release](https://github.com/iobroker-community-adapters/ioBroker.ble/actions/workflows/test-and-release.yml/badge.svg)](https://github.com/iobroker-community-adapters/ioBroker.ble/actions/workflows/test-and-release.yml)
 
 Monitor Bluetooth Low Energy (BLE) beacons and record their information. 
 Currently, only recording *advertised* service data is supported. You can monitor which services are advertised by using the nRF Connect app (service data UUIDs).
@@ -51,6 +52,7 @@ This adapter would not have been possible without the great work of @AlCalzone (
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (copilot) Adapter requires Node.js >= 22.19.0 now
 - (mcm1957) Adapter has been migrated to iobroker-community-adapters organisation
+- (GermanBluefox) Fixed issues reported by repository checker (#988)
 
 ### 0.14.1 (2025-02-09)
 * Fixed compatibility issues with newer OS and Node.js versions (#874)
