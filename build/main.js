@@ -108,6 +108,7 @@ const adapter = utils.adapter({
   // is called when adapter shuts down - callback has to be called under any circumstances!
   unload: (callback) => {
     unloading = true;
+    adapter.removeAllListeners("message");
     try {
       scanProcess == null ? void 0 : scanProcess.kill();
     } catch {

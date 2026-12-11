@@ -147,6 +147,8 @@ const adapter = utils.adapter({
     // is called when adapter shuts down - callback has to be called under any circumstances!
     unload: callback => {
         unloading = true;
+        // The admin may still ask (e.g. for the devices) while the instance stops: the answer cannot be sent anymore
+        adapter.removeAllListeners('message');
         try {
             scanProcess?.kill();
         } catch {
