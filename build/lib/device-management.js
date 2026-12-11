@@ -47,11 +47,14 @@ class BleDeviceManagement extends import_dm_utils.DeviceManagement {
   }
   /** The device objects of the instance and their state objects, keyed by the MAC address */
   async readDevices() {
+    const result = /* @__PURE__ */ new Map();
+    if (this.api.isUnloading()) {
+      return result;
+    }
     const ns = this.adapter.namespace;
     const range = { startkey: `${ns}.`, endkey: `${ns}.\u9999` };
     const devices = await this.adapter.getObjectViewAsync("system", "device", range);
     const states = await this.adapter.getObjectViewAsync("system", "state", range);
-    const result = /* @__PURE__ */ new Map();
     for (const row of devices.rows) {
       if (row.value) {
         result.set(row.id.slice(ns.length + 1), { device: row.value, states: [] });

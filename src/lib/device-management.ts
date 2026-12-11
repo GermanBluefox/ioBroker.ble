@@ -15,6 +15,8 @@ import { manufacturerText, serviceText, type NearbyDevice } from './nearby';
 
 /** What the device manager needs from the adapter */
 export interface BleDeviceApi {
+    /** Whether the adapter is shutting down: the databases may be closed already */
+    isUnloading(): boolean;
     /**
      * Why a scan cannot run now
      *
@@ -76,11 +78,15 @@ export class BleDeviceManagement extends DeviceManagement<AdapterInstance> {
 
     /** The device objects of the instance and their state objects, keyed by the MAC address */
     private async readDevices(): Promise<Map<string, { device: ioBroker.Object; states: ioBroker.Object[] }>> {
+        const result = new Map<string, { device: ioBroker.Object; states: ioBroker.Object[] }>();
+        // The admin may still ask for the list while the instance stops
+        if (this.api.isUnloading()) {
+            return result;
+        }
         const ns = this.adapter.namespace;
         const range = { startkey: `${ns}.`, endkey: `${ns}.香` };
         const devices = await this.adapter.getObjectViewAsync('system', 'device', range);
         const states = await this.adapter.getObjectViewAsync('system', 'state', range);
-        const result = new Map<string, { device: ioBroker.Object; states: ioBroker.Object[] }>();
         for (const row of devices.rows) {
             if (row.value) {
                 result.set(row.id.slice(ns.length + 1), { device: row.value, states: [] });

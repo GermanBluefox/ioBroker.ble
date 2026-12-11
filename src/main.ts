@@ -125,7 +125,7 @@ const adapter = utils.adapter({
 
         // The tab "Devices" of the settings
         // It registers its own message handler, which answers the messages dm:*
-        new BleDeviceManagement(adapter, { scanBlocker, scanNearby, addDevices });
+        new BleDeviceManagement(adapter, { isUnloading: () => unloading, scanBlocker, scanNearby, addDevices });
 
         // And start scanning
         if (!process.env.TESTING) {

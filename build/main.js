@@ -89,7 +89,7 @@ const adapter = utils.adapter({
     adapter.subscribeStates("*");
     adapter.subscribeObjects("*");
     await adapter.setStateAsync("options.allowNewDevices", false, true);
-    new import_device_management.BleDeviceManagement(adapter, { scanBlocker, scanNearby, addDevices });
+    new import_device_management.BleDeviceManagement(adapter, { isUnloading: () => unloading, scanBlocker, scanNearby, addDevices });
     if (!process.env.TESTING) {
       mode = await determineMode();
       switch (mode) {
