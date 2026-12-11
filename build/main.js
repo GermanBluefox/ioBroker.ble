@@ -179,7 +179,7 @@ function configuredServices() {
   return value === "*" ? [] : value.split(",").map((s) => fixServiceName(s)).filter((s) => s !== "");
 }
 async function determineMode() {
-  var _a, _b, _c, _d, _e;
+  var _a, _b, _c, _d;
   const configured = adapter.config.mode;
   if (configured === "local" || configured === "gateway" || configured === "remote") {
     if (configured === "gateway" && !((_a = adapter.config.gateway) == null ? void 0 : _a.trim())) {
@@ -191,6 +191,12 @@ async function determineMode() {
         "No address of the scan server is set in the settings, using the local Bluetooth adapter"
       );
       return "local";
+    }
+    if (configured === "local") {
+      const hciDevice2 = await hciDeviceByMac();
+      if (hciDevice2) {
+        await storeNative({ hciDevice: hciDevice2 });
+      }
     }
     return configured;
   }
@@ -209,14 +215,30 @@ async function determineMode() {
   }
   adapter.config.gateway = gateway;
   adapter.log.info(`Bluetooth source: ${detected}`);
-  try {
-    await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, {
-      native: { mode: detected, gateway }
-    });
-  } catch (e) {
-    adapter.log.warn(`Cannot store the Bluetooth source in the settings: ${(_e = e == null ? void 0 : e.message) != null ? _e : e}`);
-  }
+  const hciDevice = detected === "local" ? await hciDeviceByMac() : void 0;
+  await storeNative({ mode: detected, gateway, ...hciDevice ? { hciDevice } : {} });
   return detected;
+}
+async function hciDeviceByMac() {
+  var _a;
+  const value = adapter.config.hciDevice;
+  if (process.platform !== "linux" || (0, import_hci_adapters.isMacAddress)(value)) {
+    return void 0;
+  }
+  const id = await (0, import_hci_adapters.resolveHciId)(timers, value);
+  const address = (_a = (await (0, import_hci_adapters.listHciControllers)(timers)).find((c) => c.id === id)) == null ? void 0 : _a.address;
+  if (address) {
+    adapter.log.info(`The Bluetooth adapter hci${id} is stored by its MAC address ${address} from now on`);
+  }
+  return address || void 0;
+}
+async function storeNative(native) {
+  var _a;
+  try {
+    await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, { native });
+  } catch (e) {
+    adapter.log.warn(`Cannot store the settings: ${(_a = e == null ? void 0 : e.message) != null ? _a : e}`);
+  }
 }
 async function findGatewayOnThisHost() {
   var _a;

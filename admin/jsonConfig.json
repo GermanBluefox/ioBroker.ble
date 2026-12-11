@@ -27,7 +27,6 @@
 					"command": "listHciAdapters",
 					"jsonData": "{\"current\": \"${data.hciDevice}\"}",
 					"manual": true,
-					"noTranslation": true,
 					"hidden": "data.mode === 'gateway' || data.mode === 'remote'",
 					"label": "Bluetooth adapter",
 					"help": "The Bluetooth adapter (dongle) used for scanning. It is stored by its MAC address, which does not change after a reboot like the number hciX can. ⚠ marks an adapter another instance uses already.",

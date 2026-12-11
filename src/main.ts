@@ -267,6 +267,12 @@ async function determineMode(): Promise<SourceMode> {
             );
             return 'local';
         }
+        if (configured === 'local') {
+            const hciDevice = await hciDeviceByMac();
+            if (hciDevice) {
+                await storeNative({ hciDevice });
+            }
+        }
         return configured;
     }
 
@@ -285,15 +291,40 @@ async function determineMode(): Promise<SourceMode> {
     }
     adapter.config.gateway = gateway;
     adapter.log.info(`Bluetooth source: ${detected}`);
-    try {
-        // Store it, so the settings show it. js-controller restarts the instance then.
-        await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, {
-            native: { mode: detected, gateway },
-        });
-    } catch (e: any) {
-        adapter.log.warn(`Cannot store the Bluetooth source in the settings: ${e?.message ?? e}`);
-    }
+    const hciDevice = detected === 'local' ? await hciDeviceByMac() : undefined;
+    // Store it, so the settings show it
+    await storeNative({ mode: detected, gateway, ...(hciDevice ? { hciDevice } : {}) });
     return detected;
+}
+
+/**
+ * The MAC address of the Bluetooth adapter, when the settings name it by its number as older versions did.
+ * The number hciX can change after a reboot, and the settings cannot show the number 0 as selected.
+ */
+async function hciDeviceByMac(): Promise<string | undefined> {
+    const value = adapter.config.hciDevice;
+    if (process.platform !== 'linux' || isMacAddress(value)) {
+        return undefined;
+    }
+    const id = await resolveHciId(timers, value);
+    const address = (await listHciControllers(timers)).find(c => c.id === id)?.address;
+    if (address) {
+        adapter.log.info(`The Bluetooth adapter hci${id} is stored by its MAC address ${address} from now on`);
+    }
+    return address || undefined;
+}
+
+/**
+ * Changes the settings of this instance. js-controller restarts the instance then.
+ *
+ * @param native the changed settings
+ */
+async function storeNative(native: Partial<ioBroker.AdapterConfig>): Promise<void> {
+    try {
+        await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, { native });
+    } catch (e: any) {
+        adapter.log.warn(`Cannot store the settings: ${e?.message ?? e}`);
+    }
 }
 
 /** An enabled ble-gateway instance on this host, e.g. "ble-gateway.0", or '' */
