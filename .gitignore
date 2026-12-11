@@ -300,8 +300,10 @@ Thumbs.db
 
 .cache
 
-admin/i18n
 .watch
 
 # ioBroker dev-server
 .dev-server/
+
+# release-script
+.commitinfo

@@ -44,6 +44,7 @@ class BleGattConnection {
   notifyHandlers = /* @__PURE__ */ new Map();
   disconnectHandlers = [];
   closed = false;
+  // Internal: created by BleGatewayClient.gattConnect().
   constructor(client, id, address, characteristics) {
     this.client = client;
     this.id = id;
@@ -53,10 +54,12 @@ class BleGattConnection {
   isOpen() {
     return !this.closed;
   }
+  /** Find a characteristic by UUID (short or long form). */
   findCharacteristic(uuid) {
     const want = normalizeUuid(uuid);
     return this.characteristics.find((c) => c.uuid === want);
   }
+  /** Enable notifications; `onData` receives every notified value. */
   async subscribe(characteristic, onData, service) {
     this.notifyHandlers.set(this.key(characteristic, service), onData);
     await this.client.request("gattSubscribe", {
@@ -73,6 +76,7 @@ class BleGattConnection {
       service
     });
   }
+  /** Write a value. `withoutResponse` = write command instead of write request. */
   async write(characteristic, data, withoutResponse = false, service) {
     await this.client.request("gattWrite", {
       connectionId: this.id,
@@ -90,6 +94,7 @@ class BleGattConnection {
     });
     return Buffer.from((r == null ? void 0 : r.data) || "", "hex");
   }
+  /** Close the link. Safe to call twice or after the link dropped. */
   async disconnect() {
     if (this.closed) {
       return;
@@ -103,14 +108,17 @@ class BleGattConnection {
     } catch {
     }
   }
+  /** Called when the link drops without disconnect() (device gone, gateway restarted, ...). */
   onDisconnect(cb) {
     this.disconnectHandlers.push(cb);
   }
+  // Internal: called by BleGatewayClient.handleMessage().
   dispatchNotify(characteristic, service, data) {
     const uuid = normalizeUuid(characteristic);
     const handler = this.notifyHandlers.get(`${normalizeUuid(service)}/${uuid}`) || this.notifyHandlers.get(uuid);
     handler == null ? void 0 : handler(data);
   }
+  // Internal: called by BleGatewayClient.handleMessage().
   dispatchDisconnect(reason) {
     if (this.closed) {
       return;
@@ -135,6 +143,7 @@ class BleGatewayClient {
   onConnectionChange;
   entries = /* @__PURE__ */ new Map();
   gattConnections = /* @__PURE__ */ new Map();
+  // subscription ids waiting to be (re)sent to the gateway
   pending = /* @__PURE__ */ new Set();
   flushTimer = null;
   watching = null;
@@ -142,15 +151,27 @@ class BleGatewayClient {
   gatewayAlive = false;
   connected = false;
   destroyed = false;
+  /**
+   * @param adapter your adapter instance (`this`)
+   * @param gatewayInstance gateway instance id, default "ble-gateway.0"
+   * @param onConnectionChange optional, called with true once the gateway acknowledged a subscription
+   *     and with false when the gateway stops or a subscription fails
+   */
   constructor(adapter, gatewayInstance = "ble-gateway.0", onConnectionChange) {
     this.adapter = adapter;
     this.gateway = gatewayInstance;
     this.aliveId = `system.adapter.${this.gateway}.alive`;
     this.onConnectionChange = onConnectionChange;
   }
+  /** True while the gateway instance is running (its `alive` state is true). */
   isGatewayAlive() {
     return this.gatewayAlive;
   }
+  /**
+   * Register (or replace) a subscription and start receiving packets.
+   * If the gateway is not running, the subscription is sent as soon as it starts.
+   * Re-subscribes automatically if the gateway restarts.
+   */
   async subscribe(subscriptionId, filter, onPacket, minIntervalMs) {
     this.entries.set(subscriptionId, {
       filter,
@@ -166,6 +187,7 @@ class BleGatewayClient {
     }
     await this.sendSubscribe(subscriptionId);
   }
+  /** Remove one subscription (or all when no id is given). */
   async unsubscribe(subscriptionId) {
     if (subscriptionId) {
       this.entries.delete(subscriptionId);
@@ -181,6 +203,10 @@ class BleGatewayClient {
       );
     }
   }
+  /**
+   * Open a GATT connection to a device through the gateway. The device must
+   * advertise within `discoverTimeoutMs`. Always call `disconnect()` when done.
+   */
   async gattConnect(address, opts = {}) {
     var _a, _b;
     await this.ensureWatching();
@@ -196,6 +222,7 @@ class BleGatewayClient {
         discoverTimeoutMs,
         connectTimeoutMs
       },
+      // discovery + link + service discovery (10 s on the gateway) + margin
       discoverTimeoutMs + connectTimeoutMs + 15e3
     );
     const conn = new BleGattConnection(
@@ -207,6 +234,10 @@ class BleGatewayClient {
     this.gattConnections.set(conn.id, conn);
     return conn;
   }
+  /**
+   * Send a command to the gateway and wait for its answer. Rejects if the
+   * gateway answers `{ error }` or does not answer within `timeoutMs`.
+   */
   request(command, message, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS) {
     return new Promise((resolve, reject) => {
       let settled = false;
@@ -247,9 +278,11 @@ class BleGatewayClient {
       );
     });
   }
+  // Internal: a connection closed itself.
   forget(connectionId) {
     this.gattConnections.delete(connectionId);
   }
+  /** Call from your adapter's `message` handler. Returns true if the message was for this helper. */
   handleMessage(obj) {
     var _a;
     if (!obj) {
@@ -286,6 +319,12 @@ class BleGatewayClient {
         return false;
     }
   }
+  /**
+   * Call from your adapter's `stateChange` handler. Watches the gateway's `alive` state:
+   * the gateway forgets all subscriptions and GATT connections when it restarts, so
+   * subscriptions are sent again as soon as it is back and open connections are
+   * reported via `onDisconnect`.
+   */
   handleStateChange(id, state) {
     if (id !== this.aliveId || !this.aliveKnown || this.destroyed) {
       return;
@@ -317,6 +356,7 @@ class BleGatewayClient {
       }
     }
   }
+  /** Unsubscribe everything, close all GATT connections and stop watching the gateway. Call from onUnload. */
   async destroy() {
     this.destroyed = true;
     this.clearFlushTimer();
@@ -337,6 +377,7 @@ class BleGatewayClient {
       }
     }
   }
+  // --- internals ---------------------------------------------------------
   ensureWatching() {
     this.watching || (this.watching = (async () => {
       try {
@@ -368,6 +409,7 @@ class BleGatewayClient {
       this.flushTimer = null;
     }
   }
+  /** Send the given subscriptions after `delayMs` (joins an already scheduled send). */
   queueSubscribe(ids, delayMs) {
     for (const id of ids) {
       this.pending.add(id);
@@ -428,6 +470,7 @@ class BleGatewayClient {
       );
     }
   }
+  // Fire a command and wait for the answer, but never hang (gateway may be down).
   async send(command, message) {
     try {
       await this.request(command, message, 5e3);

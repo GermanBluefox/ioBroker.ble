@@ -55,6 +55,7 @@ var XiaomiEventIDs_Internal = /* @__PURE__ */ ((XiaomiEventIDs_Internal2) => {
   return XiaomiEventIDs_Internal2;
 })(XiaomiEventIDs_Internal || {});
 const valueTransforms = {
+  // by default just pass the value through
   default: (val, eventID) => {
     if (eventID in XiaomiEventIDs_Internal) {
       return { [XiaomiEventIDs_Internal[eventID].toLowerCase()]: val };
@@ -62,13 +63,17 @@ const valueTransforms = {
       return { [`unknown (0x${eventID.toString(16)})`]: val };
     }
   },
+  // TODO: find a nicer way to specify the bit size of temperature - this information exists in the packet!
   Temperature: (val) => ({ temperature: toSigned(val, 16) / 10 }),
   Humidity: (val) => ({ humidity: val / 10 }),
   TemperatureAndHumidity: (val) => ({
+    // the data is read in little-endian (reverse) order,
+    // so val = 0xHHHHTTTT
     humidity: (val >>> 16) / 10,
     temperature: toSigned(val & 65535, 16) / 10
   }),
   KettleStatusAndTemperature: (val) => ({
+    // the data is read in little-endian (reverse) order, so val = 0xTTSS
     kettleStatus: val & 255,
     temperature: val >>> 8
   })

@@ -80,6 +80,7 @@ async function extendState(stateId, object) {
   );
   const updated = {
     type: "state",
+    // @ts-expect-error
     common: {
       role: "state",
       read: true,

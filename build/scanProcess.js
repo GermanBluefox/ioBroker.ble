@@ -1,9 +1,31 @@
 "use strict";
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
 var import_net = require("net");
 var import_misc = require("./lib/misc");
 var import_scanProcessInterface = require("./lib/scanProcessInterface");
-const yargs = require("yargs");
-const argv = yargs.env("IOB_BLE").strict().usage("ioBroker.ble scanner process\n\nUsage: $0 [options]").options({
+var import_yargs = __toESM(require("yargs"));
+const argv = (0, import_yargs.default)(process.argv.slice(2)).env("IOB_BLE").strict().usage("ioBroker.ble scanner process\n\nUsage: $0 [options]").options({
   hciDevice: {
     alias: "-d",
     type: "number",
@@ -36,20 +58,16 @@ function sendAsync(message, sendHandle, swallowErrors = true) {
   if (process.send) {
     return new Promise((resolve, reject) => {
       process.send(message, sendHandle, void 0, (err) => {
-        if (err && !swallowErrors)
-          reject(err);
-        else
-          resolve();
+        if (err && !swallowErrors) reject(err);
+        else resolve();
       });
     });
   } else {
     const promises = [...clients].map((client) => {
       return new Promise((resolve, reject) => {
         client.write(JSON.stringify(message) + "\n", (err) => {
-          if (err && !swallowErrors)
-            reject(err);
-          else
-            resolve();
+          if (err && !swallowErrors) reject(err);
+          else resolve();
         });
       });
     });
@@ -76,7 +94,10 @@ process.on("uncaughtException", (error) => {
 process.on("unhandledRejection", (error) => {
   sendAsync({
     type: "error",
-    error: error instanceof Error ? error : new Error(`${error}`)
+    error: (
+      // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+      error instanceof Error ? error : new Error(`${error}`)
+    )
   });
 });
 process.on("message", (msg) => {
@@ -106,8 +127,7 @@ function serializePeripheral(peripheral) {
   ]);
 }
 function onDiscover(peripheral) {
-  if (peripheral == void 0)
-    return;
+  if (peripheral == void 0) return;
   sendAsync({
     type: "discover",
     peripheral: serializePeripheral(peripheral)
@@ -115,8 +135,7 @@ function onDiscover(peripheral) {
 }
 let isScanning = false;
 async function startScanning() {
-  if (isScanning)
-    return;
+  if (isScanning) return;
   await sendAsync({ type: "connected" });
   await sendAsync({
     type: "log",
@@ -127,8 +146,7 @@ async function startScanning() {
   isScanning = true;
 }
 async function stopScanning() {
-  if (!isScanning)
-    return;
+  if (!isScanning) return;
   noble.removeAllListeners("discover");
   sendAsync({
     type: "log",
@@ -139,8 +157,7 @@ async function stopScanning() {
   isScanning = false;
 }
 function maybeStartServer() {
-  if (process.send)
-    return Promise.resolve();
+  if (process.send) return Promise.resolve();
   return new Promise((resolve, reject) => {
     server = (0, import_net.createServer)((socket) => {
       console.log("Client connected");
@@ -196,8 +213,7 @@ async function main() {
     console.log(`driver state is ${state}`);
     sendAsync({ type: "driverState", driverState: state });
   });
-  if (noble.state === "poweredOn")
-    startScanning();
+  if (noble.state === "poweredOn") startScanning();
   sendAsync({ type: "driverState", driverState: noble.state });
 }
 (async () => {

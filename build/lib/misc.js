@@ -24,8 +24,7 @@ module.exports = __toCommonJS(misc_exports);
 function pick(obj, keys) {
   const ret = {};
   for (const key of keys) {
-    if (key in obj)
-      ret[key] = obj[key];
+    if (key in obj) ret[key] = obj[key];
   }
   return ret;
 }

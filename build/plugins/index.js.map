@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["../../src/plugins/index.ts"],
-  "sourcesContent": ["\uFEFFimport type { Plugin } from \"./plugin\";\n\nexport default [\n\trequire(\"./xiaomi\"),\n\trequire(\"./mi-flora\"),\n\trequire(\"./ruuvi-tag\"),\n\trequire(\"./bthome\"),\n\trequire(\"./_default\"),\n] as Plugin[];\n"],
-  "mappings": ";;;;;;;;;;;;;;;;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAEA,IAAO,kBAAQ;AAAA,EACd,QAAQ,UAAU;AAAA,EAClB,QAAQ,YAAY;AAAA,EACpB,QAAQ,aAAa;AAAA,EACrB,QAAQ,UAAU;AAAA,EAClB,QAAQ,YAAY;AACrB;",
+  "sourcesContent": ["\uFEFFimport _default = require(\"./_default\");\nimport bthome = require(\"./bthome\");\nimport miFlora = require(\"./mi-flora\");\nimport type { Plugin } from \"./plugin\";\nimport ruuviTag = require(\"./ruuvi-tag\");\nimport xiaomi = require(\"./xiaomi\");\n\nexport default [xiaomi, miFlora, ruuviTag, bthome, _default] as Plugin[];\n"],
+  "mappings": ";;;;;;;;;;;;;;;;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAC,MAAO,WAAW,QAAQ;AAC3B,MAAO,SAAS,QAAQ;AACxB,MAAO,UAAU,QAAQ;AAEzB,MAAO,WAAW,QAAQ;AAC1B,MAAO,SAAS,QAAQ;AAExB,IAAO,kBAAQ,CAAC,QAAQ,SAAS,UAAU,QAAQ,QAAQ;",
   "names": []
 }

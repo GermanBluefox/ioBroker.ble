@@ -2,7 +2,6 @@
  * Plugin for Xiaomi devices using the fe95 characteristic
  */
 
-import { entries } from "alcalzone-shared/objects";
 import { Global as _ } from "../lib/global";
 import type { PeripheralInfo } from "../lib/scanProcessInterface";
 import { XiaomiAdvertisement, type XiaomiEvent } from "./lib/xiaomi_protocol";
@@ -244,7 +243,7 @@ const plugin: Plugin<XiaomiContext> = {
 	getValues: (context: XiaomiContext) => {
 		if (context == null || context.event == null) return;
 
-		for (const [prop, value] of entries(context.event)) {
+		for (const [prop, value] of Object.entries(context.event)) {
 			_.adapter.log.debug(`xiaomi >> got ${prop} update => ${value}`);
 		}
 		// The event is simply the value dictionary itself

@@ -21,13 +21,10 @@ __export(plugins_exports, {
   default: () => plugins_default
 });
 module.exports = __toCommonJS(plugins_exports);
-var plugins_default = [
-  require("./xiaomi"),
-  require("./mi-flora"),
-  require("./ruuvi-tag"),
-  require("./bthome"),
-  require("./_default")
-];
-// Annotate the CommonJS export names for ESM import in node:
-0 && (module.exports = {});
+const _default = require("./_default");
+const bthome = require("./bthome");
+const miFlora = require("./mi-flora");
+const ruuviTag = require("./ruuvi-tag");
+const xiaomi = require("./xiaomi");
+var plugins_default = [xiaomi, miFlora, ruuviTag, bthome, _default];
 //# sourceMappingURL=index.js.map

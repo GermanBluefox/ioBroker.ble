@@ -14,11 +14,14 @@ var __copyProps = (to, from, except, desc) => {
   return to;
 };
 var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
   isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
   mod
 ));
 var utils = __toESM(require("@iobroker/adapter-core"));
-var import_objects = require("alcalzone-shared/objects");
 var import_child_process = require("child_process");
 var path = __toESM(require("path"));
 var import_ble_gateway_client = require("./lib/ble-gateway-client");
@@ -34,8 +37,7 @@ let services = [];
 let allowNewDevices = false;
 let resetAllowNewDevicesTimeout;
 function autoResetAllowNewDevices() {
-  if (resetAllowNewDevicesTimeout)
-    clearTimeout(resetAllowNewDevicesTimeout);
+  if (resetAllowNewDevicesTimeout) clearTimeout(resetAllowNewDevicesTimeout);
   resetAllowNewDevicesTimeout = setTimeout(() => {
     allowNewDevices = false;
     import_global.Global.adapter.setState("options.allowNewDevices", false, true);
@@ -52,6 +54,8 @@ let socket;
 let gatewayClient;
 const adapter = utils.adapter({
   name: "ble",
+  // is called when databases are connected and adapter received configuration.
+  // start here!
   ready: async () => {
     var _a;
     import_global.Global.adapter = adapter;
@@ -72,8 +76,7 @@ const adapter = utils.adapter({
       import_global.Global.adapter.log.info(`monitoring all services`);
     } else {
       services = adapter.config.services.split(",").concat(...enabledPlugins.map((p) => p.advertisedServices)).reduce((acc, s) => acc.concat(s), []).map((s) => fixServiceName(s)).filter((s) => s !== "").reduce((acc, s) => {
-        if (acc.indexOf(s) === -1)
-          acc.push(s);
+        if (acc.indexOf(s) === -1) acc.push(s);
         return acc;
       }, []);
       import_global.Global.adapter.log.info(`monitored services: ${services.join(", ")}`);
@@ -97,6 +100,7 @@ const adapter = utils.adapter({
       }
     }
   },
+  // is called when adapter shuts down - callback has to be called under any circumstances!
   unload: (callback) => {
     try {
       scanProcess == null ? void 0 : scanProcess.kill();
@@ -113,6 +117,7 @@ const adapter = utils.adapter({
     }
     callback();
   },
+  // is called if a subscribed object changes
   objectChange: (id, obj) => {
     if (!!obj) {
       import_global.Global.objectCache.updateObject(obj);
@@ -120,6 +125,7 @@ const adapter = utils.adapter({
       import_global.Global.objectCache.invalidateObject(id);
     }
   },
+  // is called if a subscribed state changes
   stateChange: (id, state) => {
     gatewayClient == null ? void 0 : gatewayClient.handleStateChange(id, state);
     if (/options\.allowNewDevices$/.test(id) && state != void 0 && !state.ack) {
@@ -137,8 +143,7 @@ const adapter = utils.adapter({
     }
   },
   message: async (obj) => {
-    if (gatewayClient == null ? void 0 : gatewayClient.handleMessage(obj))
-      return;
+    if (gatewayClient == null ? void 0 : gatewayClient.handleMessage(obj)) return;
     function respond(response) {
       if (obj.callback)
         adapter.sendTo(obj.from, obj.command, response, obj.callback);
@@ -165,8 +170,7 @@ const adapter = utils.adapter({
             let result;
             while (true) {
               result = regex.exec(stdout);
-              if (!(result && result.length))
-                break;
+              if (!(result && result.length)) break;
               const port = { index: +result[1], bus: result[2] };
               ports.push(port);
             }
@@ -262,7 +266,8 @@ function packetToPeripheral(packet) {
       txPowerLevel: packet.txPowerLevel,
       manufacturerData: packet.manufacturerData,
       serviceData: (_b = packet.serviceData) != null ? _b : [],
-      serviceUuids: (_c = packet.serviceUuids) != null ? _c : []
+      serviceUuids: (_c = packet.serviceUuids) != null ? _c : [],
+      serviceSolicitationUuids: []
     },
     rssi: packet.rssi,
     services: [],
@@ -290,6 +295,7 @@ function handleMessage(message) {
       }
       break;
     case "error":
+    // fall through
     case "fatal":
       handleScanProcessError(message.error);
       break;
@@ -299,8 +305,7 @@ function handleMessage(message) {
   }
 }
 function fixServiceName(name) {
-  if (name == null)
-    return "";
+  if (name == null) return "";
   name = name.trim();
   for (const char of ["\r", "\n", "	", " "]) {
     name = name.replace(char, "");
@@ -309,8 +314,7 @@ function fixServiceName(name) {
   return name.toLowerCase();
 }
 async function onDiscover(peripheral) {
-  if (peripheral == null)
-    return;
+  if (peripheral == null) return;
   let serviceDataIsNotEmpty = false;
   let manufacturerDataIsNotEmpty = false;
   import_global.Global.adapter.log.debug(`discovered peripheral ${peripheral.address}`);
@@ -362,8 +366,7 @@ async function onDiscover(peripheral) {
     return;
   }
   if (!allowNewDevices) {
-    if (ignoredNewDeviceIDs.has(deviceId))
-      return;
+    if (ignoredNewDeviceIDs.has(deviceId)) return;
     if (!await import_global.Global.objectCache.objectExists(
       `${import_global.Global.adapter.namespace}.${deviceId}.rssi`
     )) {
@@ -384,15 +387,15 @@ async function onDiscover(peripheral) {
     native: {}
   });
   const rssiState = await adapter.getStateAsync(`${deviceId}.rssi`);
-  if (rssiState == null || rssiState.ts + rssiUpdateInterval < Date.now()) {
+  if (rssiState == null || // Allow updating the unchanged state because some people use it for presence detection
+  rssiState.ts + rssiUpdateInterval < Date.now()) {
     import_global.Global.adapter.log.debug(`updating rssi state for ${deviceId}`);
     await adapter.setStateAsync(`${deviceId}.rssi`, peripheral.rssi, true);
   }
   const context = plugin.createContext(peripheral);
   const objects = plugin.defineObjects(context);
   const values = plugin.getValues(context);
-  if (objects == null)
-    return;
+  if (objects == null) return;
   await (0, import_iobroker_objects.extendDevice)(deviceId, peripheral, objects.device);
   if (objects.channels != null && objects.channels.length > 0) {
     await Promise.all(
@@ -408,7 +411,7 @@ async function onDiscover(peripheral) {
     import_global.Global.adapter.log.debug(
       `${deviceId} > got values: ${JSON.stringify(values)}`
     );
-    for (let [stateId, value] of (0, import_objects.entries)(values)) {
+    for (let [stateId, value] of Object.entries(values)) {
       stateId = stateId.replace(/[\(\)]+/g, "").replace(" ", "_");
       const iobStateId = `${adapter.namespace}.${deviceId}.${stateId}`;
       if (await import_global.Global.objectCache.getObject(iobStateId) != null) {

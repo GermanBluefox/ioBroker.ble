@@ -24,8 +24,7 @@ __export(plugin_exports, {
 module.exports = __toCommonJS(plugin_exports);
 function getServiceData(peripheral, uuid) {
   for (const entry of peripheral.advertisement.serviceData) {
-    if (entry.uuid === uuid)
-      return entry.data;
+    if (entry.uuid === uuid) return entry.data;
   }
 }
 function alias(newName, oldPlugin) {

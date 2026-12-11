@@ -1,5 +1,4 @@
 import * as utils from "@iobroker/adapter-core";
-import { entries } from "alcalzone-shared/objects";
 import { exec, fork, type ChildProcess } from "child_process";
 import * as path from "path";
 import {
@@ -371,6 +370,7 @@ function packetToPeripheral(packet: BleGatewayPacket): PeripheralInfo {
 			manufacturerData: packet.manufacturerData as Buffer,
 			serviceData: packet.serviceData ?? [],
 			serviceUuids: packet.serviceUuids ?? [],
+			serviceSolicitationUuids: [],
 		},
 		rssi: packet.rssi,
 		services: [],
@@ -566,7 +566,7 @@ async function onDiscover(peripheral: PeripheralInfo) {
 			`${deviceId} > got values: ${JSON.stringify(values)}`,
 		);
 		// eslint-disable-next-line prefer-const
-		for (let [stateId, value] of entries(values)) {
+		for (let [stateId, value] of Object.entries(values)) {
 			// Fix special chars
 			stateId = stateId.replace(/[\(\)]+/g, "").replace(" ", "_");
 			// set the value if there's an object for the state
